@@ -1343,8 +1343,6 @@
     <button type="button" class="osum-toggle" id="osumToggle" onclick="toggleOrderText()">📋 주문 내역 자세히 보기 ▾</button>
     <div class="osum" id="orderText" hidden></div>
     <div class="err" id="orderErr"></div>
-    <!-- 02 확인 전화 안내 — 만나서 카드결제를 골랐을 때만 보인다(updatePayUI) -->
-    <div class="noti" id="orderCallNoti" style="display:none;">📞 놀라지 마세요!! 주문 확인을 위해 <b>02 번호</b>로 전화가 갑니다!<span>전화를 받아주셔야 주문이 접수·출발됩니다.</span></div>
 
     <!-- 개인정보 동의 2개 분리 (결제 단계 · 주문하기 바로 위) : ① 수집·이용 ② 배달대행(바로고) 제3자 제공 — 둘 다 체크해야 주문 접수 -->
     <div class="consent-group" id="consentBox">
@@ -2342,11 +2340,6 @@
     // 03:00~08:00 예약접수면 매장에서도 08:00부터 순차 배송임을 알 수 있게 남긴다
     if (isReserveWindow()) lines.push('배달 안내: 03:00~08:00 예약접수 주문입니다. 08:00부터 순차 배송됩니다.');
     lines.push('최종 합계: ' + won(c.grandTotal));
-    // 만나서 카드결제일 때만 주문서·복사 문구에 02 확인 전화 안내를 넣는다
-    if (payMethod === PAY_CARD) {
-      lines.push('📞 놀라지 마세요!! 주문 확인을 위해 02 번호로 전화가 갑니다!');
-      lines.push('전화를 받아주셔야 주문이 접수·출발됩니다.');
-    }
     document.getElementById('orderText').textContent = lines.join('\n');
     return lines.join('\n');
   }
@@ -2830,9 +2823,6 @@
     if (dBox) dBox.style.display = isCard ? 'none' : '';
     var cBox = document.getElementById('cashReceiptBox');
     if (cBox) cBox.style.display = isCard ? 'none' : '';
-    // 02 확인 전화 안내는 만나서 카드결제에서만(카카오페이·토스뱅크·직접 계좌이체는 숨김)
-    var callNoti = document.getElementById('orderCallNoti');
-    if (callNoti) callNoti.style.display = isCard ? '' : 'none';
     updateSpeedUI();
     updateCardPayAvailability();
     markPayBtnState(calc().grandTotal);
