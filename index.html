@@ -2375,6 +2375,8 @@
     renderFeeTexts();
     renderSummary();
     if (document.getElementById('feeSummary')) renderOrderModal();
+    // 배달설정이 늦게 도착했을 때도 주소 결과의 무료 반경 문구를 최신 값으로 맞춘다
+    if (deliveryInfo) { try { applyDistanceResult(deliveryInfo, elVal('addrInput')); } catch (e) {} }
     return true;
   }
 
