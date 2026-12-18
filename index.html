@@ -1028,6 +1028,103 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   }
+
+  /* ── v40 ① 썸네일 좌측 상단 할인율 배지 · 가격 아래 단위당 가격 ── */
+  .ph .pct-badge {
+    position: absolute; left: 8px; top: 8px; z-index: 2;
+    background: linear-gradient(120deg, #ff5a1f, #e11d48); color: #fff;
+    font-size: 13px; font-weight: 900; letter-spacing: -.4px; line-height: 1.1;
+    padding: 4px 8px; border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(225,29,72,.28);
+  }
+  .ph .kind.low { top: auto; bottom: 8px; }
+  .unit-row { margin-top: 1px; }
+  .unit-row .unit { font-size: 10.5px; font-weight: 700; color: var(--mute); letter-spacing: -.2px; }
+
+  /* ── v40 ① 🔥 오늘의 초특가 (N% 이상) 가로 스크롤 줄 ── */
+  .special { padding: 2px 0 0; max-width: 1080px; margin: 0 auto; }
+  .special[hidden] { display: none; }
+  .special-hd { display: flex; align-items: baseline; gap: 7px; padding: 12px 16px 2px; }
+  .special-hd h3 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -.5px; color: #c2410c; }
+  .special-hd .n { font-size: 11.5px; font-weight: 800; color: var(--mute); }
+  .special-row {
+    display: flex; gap: 8px; overflow-x: auto; padding: 6px 12px 8px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .special-row::-webkit-scrollbar { display: none; }
+  .sp-card {
+    flex: 0 0 118px; scroll-snap-align: start; display: flex; flex-direction: column;
+    background: #fff; border: 1px solid #fde3cf; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(234,88,12,.08); cursor: pointer; position: relative;
+    text-align: left; padding: 0; font-family: inherit; color: var(--text);
+  }
+  .sp-card:active { transform: scale(.98); }
+  .sp-card .sp-ph {
+    position: relative; width: 100%; aspect-ratio: 1/1; display: flex; align-items: center;
+    justify-content: center; font-size: 34px; overflow: hidden;
+    background: linear-gradient(160deg, #fff7ed, #fff1e6);
+  }
+  .sp-card .sp-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sp-card .sp-pct {
+    position: absolute; left: 6px; top: 6px; background: linear-gradient(120deg, #ff5a1f, #e11d48);
+    color: #fff; font-size: 11px; font-weight: 900; padding: 3px 6px; border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(225,29,72,.25);
+  }
+  .sp-card .sp-in { display: block; padding: 7px 8px 8px; }
+  .sp-card .sp-nm {
+    font-size: 11px; font-weight: 800; line-height: 1.3; color: var(--text);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    min-height: 28px; letter-spacing: -.3px;
+  }
+  .sp-card .sp-pr { margin-top: 4px; display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+  .sp-card .sp-sale { font-size: 13.5px; font-weight: 900; color: #e11d48; letter-spacing: -.4px; }
+  .sp-card .sp-old { font-size: 10px; font-weight: 700; color: var(--mute); text-decoration: line-through; }
+  .sp-card .sp-unit { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 700; color: var(--mute); }
+
+  /* ── v40 ③ 🔁 지난 주문 다시 담기 ── */
+  .reorder { padding: 10px 12px 0; max-width: 1080px; margin: 0 auto; }
+  .reorder[hidden] { display: none; }
+  .reorder-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    background: #fff; border: 1.5px solid #bfe6cf; border-radius: 14px; padding: 11px 13px;
+    cursor: pointer; font-family: inherit; color: var(--text); box-shadow: var(--sh-sm);
+    transition: transform .12s ease, background .15s ease;
+  }
+  .reorder-btn:active { transform: scale(.985); background: #f4fbf7; }
+  .reorder-ico { font-size: 16px; flex-shrink: 0; }
+  .reorder-tx { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reorder-go { flex-shrink: 0; font-size: 11.5px; font-weight: 900; color: var(--brand); }
+
+  /* ── v40 ② 무료배달 부족금액 '함께 담기' 추천 ── */
+  .addmore { background: #f2fbf6; border: 1.5px solid #bfe6cf; border-radius: 14px; padding: 11px 12px 10px; margin-bottom: 10px; }
+  .addmore[hidden] { display: none; }
+  .am-hd { font-size: 13px; font-weight: 900; color: var(--brand-d); letter-spacing: -.3px; }
+  .am-hd b { color: #15803d; }
+  .am-sub { margin-top: 2px; font-size: 10.5px; font-weight: 800; color: #4b7a5e; }
+  .am-row { display: flex; gap: 7px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .am-row::-webkit-scrollbar { display: none; }
+  .am-card { flex: 0 0 96px; background: #fff; border: 1px solid #d7eae0; border-radius: 11px; padding: 6px; display: flex; flex-direction: column; }
+  .am-th { width: 100%; aspect-ratio: 1/1; border-radius: 8px; background: linear-gradient(160deg, #f4faf7, #e8f3ed); display: flex; align-items: center; justify-content: center; font-size: 26px; overflow: hidden; }
+  .am-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .am-nm { margin-top: 5px; font-size: 10.5px; font-weight: 800; color: var(--text); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 27px; letter-spacing: -.3px; }
+  .am-pr { margin-top: 3px; font-size: 11px; font-weight: 900; color: var(--brand-d); }
+  .am-qty { margin-top: 2px; font-size: 9.5px; font-weight: 800; color: #6b7280; }
+  .am-add { margin-top: 5px; width: 100%; border: none; border-radius: 8px; background: var(--cta); color: #fff; font-family: inherit; font-size: 11px; font-weight: 900; padding: 7px 0; cursor: pointer; transition: background .15s ease, transform .12s ease; }
+  .am-add:active { background: var(--cta-d); transform: scale(.97); }
+  .cartbar { cursor: pointer; }
+
+  /* ── v40 ④ 스켈레톤(실제 카드와 같은 높이) + 부드러운 전환 ── */
+  .sk-card .sk-body { padding: 9px 10px 11px; }
+  .sk-card .sk-body .l { margin: 0 0 6px; }
+  .sk-card .sk-body .l.xs { height: 12px; width: 30%; margin-bottom: 7px; }
+  .sk-card .sk-body .l.t { height: 14px; width: 88%; }
+  .sk-card .sk-body .l.t.s { width: 62%; }
+  .sk-card .sk-body .l.m { height: 16px; width: 55%; margin-top: 8px; }
+  .sk-card .sk-btn { height: 37px; border-radius: 10px; background: #eef0f3; margin-top: 10px; }
+  .grid.swap-in { animation: swapIn .28s ease-out; }
+  @keyframes swapIn { from { opacity: .35; } to { opacity: 1; } }
+  /* 스크롤 시 검색창·카테고리 칩이 붙어 있는 헤더 영역 — 가벼운 그림자만(블러 없음) */
+  .hd { will-change: box-shadow; }
 </style>
 </head>
 <body>
@@ -1103,6 +1200,15 @@
     </div>
   </section>
 
+  <!-- 🔁 지난 주문 1초 다시 담기 (마지막 주문이 있고 판매 가능한 상품이 있을 때만 보인다) -->
+  <div class="reorder" id="reorderBar" hidden>
+    <button type="button" class="reorder-btn" id="reorderBtn" onclick="reorderLast()">
+      <span class="reorder-ico">🔁</span>
+      <span class="reorder-tx" id="reorderTx">지난 주문 다시 담기</span>
+      <span class="reorder-go">담기 ›</span>
+    </button>
+  </div>
+
   <div class="closed rz" id="closedBar" style="display:none;">
     <div class="closed-in">🌙 지금 주문하시면 08:00부터 순차적으로 배송됩니다<br /><span>03:00~08:00에는 단시간 배송을 선택할 수 없습니다 (일반 배송·익일 배송만 가능)</span></div>
   </div>
@@ -1117,8 +1223,21 @@
     </div>
   </section>
 
+  <!-- 🔥 오늘의 초특가 (관리자 설정 할인율 이상 상품만 자동 모음 — 없으면 숨김) -->
+  <section class="special" id="specialSec" hidden>
+    <div class="special-hd"><h3 id="specialTitle">🔥 오늘의 초특가 (15% 이상)</h3><span class="n" id="specialCount"></span></div>
+    <div class="special-row" id="specialRow"></div>
+  </section>
+
   <div class="sec-hd"><h3>전체 상품</h3><span class="n" id="secCount"></span></div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid">
+    <div class="sk-card"><div class="b"></div><div class="sk-body"><div class="l xs"></div><div class="l t"></div><div class="l t s"></div><div class="l m"></div><div class="sk-btn"></div></div></div>
+    <div class="sk-card"><div class="b"></div><div class="sk-body"><div class="l xs"></div><div class="l t"></div><div class="l t s"></div><div class="l m"></div><div class="sk-btn"></div></div></div>
+    <div class="sk-card"><div class="b"></div><div class="sk-body"><div class="l xs"></div><div class="l t"></div><div class="l t s"></div><div class="l m"></div><div class="sk-btn"></div></div></div>
+    <div class="sk-card"><div class="b"></div><div class="sk-body"><div class="l xs"></div><div class="l t"></div><div class="l t s"></div><div class="l m"></div><div class="sk-btn"></div></div></div>
+    <div class="sk-card"><div class="b"></div><div class="sk-body"><div class="l xs"></div><div class="l t"></div><div class="l t s"></div><div class="l m"></div><div class="sk-btn"></div></div></div>
+    <div class="sk-card"><div class="b"></div><div class="sk-body"><div class="l xs"></div><div class="l t"></div><div class="l t s"></div><div class="l m"></div><div class="sk-btn"></div></div></div>
+  </div>
   <div class="empty" id="empty" style="display:none;"></div>
 
   <div class="foot-cta" id="footCta">
@@ -1177,7 +1296,7 @@
   <div class="sheet-ft" id="detailFt"></div>
 </div>
 
-<div class="cartbar">
+<div class="cartbar" id="cartBar" onclick="onCartBarClick(event)">
   <div class="cart-in">
     <div class="cart-l">
       <div class="cart-cnt" id="cartCnt">담은 상품 0개</div>
@@ -1205,6 +1324,13 @@
         <span class="myinfo-tx">다음 주문을 위해 <b>내 정보 기억하기</b> <i>(이 기기에만 저장)</i></span>
       </label>
       <button type="button" class="myinfo-clr" id="clearMyInfoBtn" onclick="clearMyInfo()">저장된 내 정보 지우기</button>
+    </div>
+
+    <!-- 무료배달 부족금액 '함께 담기' 원터치 추천 (부족할 때만 보인다) -->
+    <div class="addmore" id="addMoreBox" hidden>
+      <div class="am-hd" id="addMoreMsg">0원만 더 담으면 무료배달!</div>
+      <div class="am-sub">함께 담기 좋은 상품 · 누르면 바로 담겨요</div>
+      <div class="am-row" id="addMoreRow"></div>
     </div>
 
     <div id="orderSections">
@@ -1505,7 +1631,8 @@
     freeShipMin: 30000, baseFeeUnderMin: 3000,
     freeRadiusUnderMinM: 1500, freeRadiusOverMinM: 1500,
     distStepM: 100, distStepFee: 100,
-    nightEnabled: true, nightStartHour: 23, nightEndHour: 3, nightFee: 1000
+    nightEnabled: true, nightStartHour: 23, nightEndHour: 3, nightFee: 1000,
+    minBannerPct: 15             // v40: 상단 초특가 배너·오늘의 초특가 줄 자동 노출 최소 할인율(%)
   };
   function feeNumber(v, min, max, dflt) {
     var n = Number(v);
@@ -1530,7 +1657,12 @@
     o.nightStartHour = Math.round(feeNumber(r.nightStartHour, 0, 23, d.nightStartHour));
     o.nightEndHour = Math.round(feeNumber(r.nightEndHour, 0, 23, d.nightEndHour));
     o.nightFee = Math.round(feeNumber(r.nightFee, 0, 100000, d.nightFee));
+    o.minBannerPct = Math.round(feeNumber(r.minBannerPct, 0, 90, d.minBannerPct));
     return o;
+  }
+  function bannerMinPct() {
+    var n = Number(FEE.minBannerPct);
+    return isFinite(n) ? Math.max(0, Math.min(90, Math.round(n))) : 15;
   }
   var FEE = mergeFee(INIT && (INIT.fee || INIT.feeConfig));
   var FREE_SHIP = FEE.freeShipMin;
@@ -1569,9 +1701,19 @@
   var PRODUCTS = (INIT && INIT.items && INIT.items.length) ? INIT.items : DEFAULT_PRODUCTS.slice();
   // Google Sites 등 다른 페이지 안에 삽입된 경우(iframe) 표시 보정용 클래스
   try { if (window.top !== window.self) document.body.classList.add('in-embed'); } catch (e) { document.body.classList.add('in-embed'); }
-  var CATS = ['전체'];
-  var curCat = '전체';
+  // 카테고리 빠른 칩 — 고정 세트(한 번 탭으로 즉시 필터). 상품의 cat·상품명 키워드로 자동 매핑한다.
+  var QUICK_CHIPS = [
+    { id: 'all', label: '전체' },
+    { id: 'special', label: '🔥 초특가' },
+    { id: 'meat', label: '🥩 정육' },
+    { id: 'veg', label: '🥬 채소' },
+    { id: 'grain', label: '🍚 쌀·가공' }
+  ];
+  var CATS = QUICK_CHIPS.map(function (c) { return c.id; });
+  var curCat = 'all';
   var keyword = '';
+  var productsReady = false;
+  var liveRetry = 0;
   var cart = {};
   var deliveryInfo = null;
   var payMethod = '직접 계좌이체';
@@ -1828,13 +1970,18 @@
   // ── 상단 초특가 세일 배너 ──
   // 관리자가 세일가를 넣은 상품(품절 아닌 것)을 할인율 높은 순으로 최대 3장,
   // 일반 배너 3장보다 **앞에** 세일 슬라이드로 끼워 넣는다. 세일 상품이 없으면 일반 배너만 남는다.
-  var SALE_SLIDES_MAX = 3;
+  // v40: 관리자 설정 최소 할인율(bannerMinPct, 기본 15%) 이상인 세일 상품만 상단 첫 배너에 자동 노출한다.
+  var SALE_SLIDES_MAX = 1;
   var heroSaleSig = null;
 
+  function saleEligible(p) {
+    if (!p || isSoldOut(p)) return false;
+    if (salePriceOf(p) === null) return false;
+    return salePctOf(p) >= bannerMinPct();
+  }
+
   function heroSaleList() {
-    return PRODUCTS.filter(function (p) {
-      return salePriceOf(p) !== null && !isSoldOut(p);
-    }).sort(function (a, b) {
+    return PRODUCTS.filter(saleEligible).sort(function (a, b) {
       var pa = salePctOf(a), pb = salePctOf(b);
       if (pb !== pa) return pb - pa;
       return (Number(b.price || 0) - salePriceOf(b)) - (Number(a.price || 0) - salePriceOf(a));
@@ -1849,9 +1996,9 @@
       ? '<img class="himg on" src="' + esc(p.image) + '" alt="' + esc(p.name) + '" decoding="async" />'
       : '<div class="hsl-ph"><span class="e">' + (p.icon || '🛒') + '</span><span class="t">초특가</span></div>';
     return '<div class="hslide sale" data-sale="1">' +
-      '<div class="hsl-in" role="button" tabindex="0" aria-label="' + esc(p.name) + ' 초특가 상세보기" onclick="openDetail(\'' + pid + '\')">' +
+      '<div class="hsl-in" role="button" tabindex="0" aria-label="' + esc(p.name) + ' 초특가 상세보기" onclick="openDetail(\'' + pid + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openDetail(\'' + pid + '\');}">' +
         '<div class="hsl-txt">' +
-          '<span class="hsl-badge">🔥 오늘의 초특가</span>' +
+          '<span class="hsl-badge">🔥 오늘의 초특가 · 최대 ' + pct + '%↓</span>' +
           '<h1>' + esc(p.name) + '</h1>' +
           '<h2>' + pct + '% 할인</h2>' +
           '<p><s>' + Number(p.price || 0).toLocaleString('ko-KR') + '원</s> → <b>' + sale.toLocaleString('ko-KR') + '원</b></p>' +
@@ -1876,7 +2023,7 @@
     var vp = document.getElementById('heroVp');
     if (!vp) return;
     var list = heroSaleList();
-    var sig = list.map(function (p) { return p.id + ':' + salePriceOf(p) + ':' + (p.image ? 'i' : '-'); }).join('|');
+    var sig = bannerMinPct() + '|' + list.map(function (p) { return p.id + ':' + salePriceOf(p) + ':' + (p.image ? 'i' : '-'); }).join('|');
     if (sig === heroSaleSig) return;          // 바뀐 것이 없으면 배너를 다시 그리지 않는다(현재 슬라이드 유지)
     heroSaleSig = sig;
     var old = vp.querySelectorAll('.hslide[data-sale]');
@@ -1886,19 +2033,33 @@
     heroTo(0, true);
   }
 
+  // v40: 카테고리 빠른 칩은 고정 세트. 상품의 cat과 상품명·규격 키워드로 매핑한다.
   function buildCats() {
-    var set = ['전체'];
-    PRODUCTS.forEach(function (p) { if (p.cat && set.indexOf(p.cat) === -1) set.push(p.cat); });
-    CATS = set;
-    if (CATS.indexOf(curCat) === -1) curCat = '전체';
+    CATS = QUICK_CHIPS.map(function (c) { return c.id; });
+    var ok = false;
+    for (var i = 0; i < QUICK_CHIPS.length; i++) if (QUICK_CHIPS[i].id === curCat) ok = true;
+    if (!ok) curCat = 'all';
+  }
+
+  function quickCatOf(p) {
+    if (!p) return '';
+    var cat = String(p.cat || '');
+    var nm = String(p.name || '') + ' ' + String(p.spec || '');
+    if (/채소|야채|농산|과일/.test(cat)) return 'veg';
+    if (/정육|고기|축산|냉동|수산|해산/.test(cat)) return 'meat';
+    if (/쌀|가공|식품|통조림|반찬|양념|음료|유제품|계란/.test(cat)) return 'grain';
+    if (/우삼겹|삼겹|대패|육회|목살|전지|후지|앞다리|뒷다리|소고기|돼지고기|돼지|한우|닭고기|닭|치킨|갈비|차돌|등심|안심|베이컨|소시지|스팸|계육|고기/.test(nm)) return 'meat';
+    if (/오이|애호박|호박|양파|마늘|고추|배추|감자|대파|양배추|상추|깻잎|당근|버섯|시금치|브로콜리|토마토|파프리카|가지|레몬|사과|바나나|채소|야채|무우|(^|\s)무($|\s)/.test(nm)) return 'veg';
+    if (/쌀|참치|캔|메추리알|장조림|라면|두부|어묵|떡|김치|만두|조미김|간장|고춧가루|설탕|소금|참기름|들기름|식용유|햇반|즉석밥|카레|짜장|통조림/.test(nm)) return 'grain';
+    return '';
   }
 
   function renderChips() {
     var row = document.getElementById('chips');
     if (!row) return;
     var sl = row.scrollLeft;              // 다시 그려도 칩 줄의 가로 위치가 튀지 않게
-    row.innerHTML = CATS.map(function (c) {
-      return '<button class="chip' + (c === curCat ? ' on' : '') + '" onclick="setCat(\'' + esc(c) + '\')">' + esc(c) + '</button>';
+    row.innerHTML = QUICK_CHIPS.map(function (c) {
+      return '<button class="chip' + (c.id === curCat ? ' on' : '') + '" data-chip="' + c.id + '" onclick="setCat(\'' + c.id + '\')">' + esc(c.label) + '</button>';
     }).join('');
     row.scrollLeft = sl;
   }
@@ -1913,7 +2074,12 @@
     catch (e) { row.scrollLeft = target; }
   }
 
-  function setCat(c) { curCat = c; renderChips(); centerChip(); renderGrid(); }
+  function setCat(c) {
+    var ok = false;
+    for (var i = 0; i < QUICK_CHIPS.length; i++) if (QUICK_CHIPS[i].id === c) ok = true;
+    curCat = ok ? c : 'all';
+    renderChips(); centerChip(); renderGrid();
+  }
 
   function onSearch(v) {
     keyword = (v || '').trim().toLowerCase();
@@ -1927,10 +2093,57 @@
   }
 
   function matchFilter(p) {
-    if (curCat !== '전체' && p.cat !== curCat) return false;
+    if (curCat === 'special') {
+      if (salePriceOf(p) === null || !(salePctOf(p) >= bannerMinPct())) return false;
+    } else if (curCat !== 'all') {
+      if (quickCatOf(p) !== curCat) return false;
+    }
     if (!keyword) return true;
     var hay = ((p.name || '') + ' ' + (p.spec || '') + ' ' + (p.cat || '')).toLowerCase();
     return hay.indexOf(keyword) !== -1;
+  }
+
+  // v40 ① 🔥 오늘의 초특가 (설정 할인율 이상 · 품절 제외) — 할인율 높은 순
+  function specialList() {
+    return PRODUCTS.filter(saleEligible).sort(function (a, b) {
+      var d = salePctOf(b) - salePctOf(a);
+      if (d) return d;
+      return (Number(b.price || 0) - salePriceOf(b)) - (Number(a.price || 0) - salePriceOf(a));
+    });
+  }
+
+  var specialSig = null;
+  function renderSpecials() {
+    var sec = document.getElementById('specialSec');
+    var row = document.getElementById('specialRow');
+    var title = document.getElementById('specialTitle');
+    var count = document.getElementById('specialCount');
+    if (!sec || !row) return;
+    var min = bannerMinPct();
+    var list = specialList();
+    if (title) title.textContent = '🔥 오늘의 초특가 (' + min + '% 이상)';
+    if (!list.length) { sec.hidden = true; row.innerHTML = ''; if (count) count.textContent = ''; specialSig = null; return; }
+    var sig = min + '|' + list.map(function (p) { return p.id + ':' + salePriceOf(p) + ':' + (p.image ? String(p.image).length : 0); }).join('|');
+    if (sig !== specialSig) {
+      specialSig = sig;
+      row.innerHTML = list.map(function (p) {
+        var pid = esc(p.id);
+        var sale = salePriceOf(p);
+        var pct = salePctOf(p);
+        var up = unitPrice(p);
+        var ph = p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" />' : (p.icon || '🛒');
+        return '<button type="button" class="sp-card" data-id="' + pid + '" onclick="openDetail(\'' + pid + '\')">' +
+          '<span class="sp-ph">' + ph + '<span class="sp-pct">' + pct + '%</span></span>' +
+          '<span class="sp-in">' +
+            '<span class="sp-nm">' + esc(p.name) + '</span>' +
+            '<span class="sp-pr"><span class="sp-sale">' + sale.toLocaleString('ko-KR') + '원</span><span class="sp-old">' + Number(p.price || 0).toLocaleString('ko-KR') + '원</span></span>' +
+            (up ? '<span class="sp-unit">' + esc(up) + '</span>' : '') +
+          '</span>' +
+        '</button>';
+      }).join('');
+    }
+    if (count) count.textContent = list.length + '개';
+    sec.hidden = false;
   }
 
   // ── 세일(초특가): 관리자가 넣은 salePrice 가 0 < salePrice < price 일 때만 적용 ──
@@ -1989,23 +2202,28 @@
   }
   function lineTotal(p, qty) { return getUnitPrice(p, qty) * (qty || 0); }
 
+  // v40: 규격(spec) 우선, 없으면 상품명에서 kg·g·개·입·팩 등을 파싱해 단위당 가격을 계산한다.
+  //   g 단위: 3kg 이상은 '1kg당', 그 외 100g 이상은 '100g당' · 개수 단위: '1개당' — 파싱 불가하면 생략
   function unitPrice(p) {
     var sale = salePriceOf(p);
     var price = sale !== null ? sale : Number(p.price || 0);
     if (!price) return '';
-    var m = /([0-9]+(?:\.[0-9]+)?)\s*(kg|g)\b/i.exec(String(p.spec || ''));
-    if (m) {
-      var g = parseFloat(m[1]) * (/kg/i.test(m[2]) ? 1000 : 1);
-      if (g >= 100) {
-        var per100 = Math.round(price / (g / 100));
-        return '100g당 ' + per100.toLocaleString('ko-KR') + '원';
-      }
+    function read(s) {
+      if (!s) return null;
+      var g = /([0-9]+(?:\.[0-9]+)?)\s*(kg|킬로그램|키로그램|키로|킬로|g)(?![a-zA-Z])/i.exec(s);
+      if (g) return { grams: parseFloat(g[1]) * (/^g$/i.test(g[2]) ? 1 : 1000) };
+      var c = /([0-9]+(?:\.[0-9]+)?)\s*(개|입|팩|봉|병|박스|포)/.exec(s);
+      if (c) return { cnt: parseFloat(c[1]), unit: c[2] };
+      return null;
     }
-    var c = /([0-9]+(?:\.[0-9]+)?)\s*(개|입|팩|봉)/.exec(String(p.spec || ''));
-    if (c) {
-      var n = parseFloat(c[1]);
-      if (n > 1) return '1' + c[2] + '당 ' + Math.round(price / n).toLocaleString('ko-KR') + '원';
+    var m = read(String(p.spec || '')) || read(String(p.name || ''));
+    if (!m) return '';
+    if (m.grams) {
+      if (m.grams >= 3000) return '1kg당 ' + Math.round(price / (m.grams / 1000)).toLocaleString('ko-KR') + '원';
+      if (m.grams >= 100) return '100g당 ' + Math.round(price / (m.grams / 100)).toLocaleString('ko-KR') + '원';
+      return '';
     }
+    if (m.cnt > 1) return '1' + m.unit + '당 ' + Math.round(price / m.cnt).toLocaleString('ko-KR') + '원';
     return '';
   }
 
@@ -2128,7 +2346,9 @@
       empty.style.display = 'block';
       empty.innerHTML = keyword
         ? '「' + esc(keyword) + '」 검색 결과가 없습니다.<br />다른 상품명이나 규격으로 찾아보세요.'
-        : '등록된 상품이 없습니다.';
+        : (curCat === 'special'
+          ? '🔥 오늘의 초특가 상품이 아직 없습니다.<br />' + bannerMinPct() + '% 이상 할인 상품이 등록되면 여기에 모아 보여 드려요.'
+          : (curCat !== 'all' ? '이 카테고리에 등록된 상품이 없습니다.' : '등록된 상품이 없습니다.'));
       return;
     }
     empty.style.display = 'none';
@@ -2144,9 +2364,9 @@
       var tiers = parseBulkTiers(p);
       var sale = salePriceOf(p);
       var salePct = salePctOf(p);
-      var flag = sale !== null
-        ? '<span class="flag hot">🔥 ' + salePct + '%</span>'
-        : (FLAGS[p.id] ? '<span class="flag ' + FLAGS[p.id][1] + '">' + esc(FLAGS[p.id][0]) + '</span>' : '');
+      var pctBadge = sale !== null ? '<span class="pct-badge">' + salePct + '%</span>' : '';
+      var kindHtml = p.cat ? '<span class="kind' + (sale !== null ? ' low' : '') + '">' + esc(p.cat) + '</span>' : '';
+      var flag = sale !== null ? '' : (FLAGS[p.id] ? '<span class="flag ' + FLAGS[p.id][1] + '">' + esc(FLAGS[p.id][0]) + '</span>' : '');
       var bulkBadge = tiers.length ? '<span class="bdg-bulk">' + tiers[0].qty + '개~ 더 저렴</span>' : '';
       var pid = esc(p.id);
       var up = unitPrice(p);
@@ -2156,15 +2376,15 @@
           '<s class="pr-old">' + Number(p.price || 0).toLocaleString('ko-KR') + '원</s>'
         : '<span class="pr">' + Number(p.price || 0).toLocaleString('ko-KR') + '<small>원</small></span>';
       return '<article class="card' + (out ? ' out' : '') + '" data-id="' + pid + '">' +
-        '<div class="ph" onclick="openDetail(\'' + pid + '\')">' + thumb + (p.cat ? '<span class="kind">' + esc(p.cat) + '</span>' : '') + flag + bulkBadge + '</div>' +
+        '<div class="ph" onclick="openDetail(\'' + pid + '\')">' + thumb + kindHtml + pctBadge + flag + bulkBadge + '</div>' +
         '<div class="body">' +
           (p.spec ? '<span class="spec-tag">' + esc(p.spec) + '</span>' : '') +
           '<div class="nm" onclick="openDetail(\'' + pid + '\')">' + esc(p.name) + '</div>' +
           '<div class="pr-row" onclick="openDetail(\'' + pid + '\')">' +
             priceHtml +
-            (up ? '<span class="unit">' + esc(up) + '</span>' : '') +
             stockBadge(p) +
           '</div>' +
+          (up ? '<div class="unit-row" onclick="openDetail(\'' + pid + '\')"><span class="unit">' + esc(up) + '</span></div>' : '') +
           '<div class="cta-row">' + ctrl + '</div>' +
         '</div>' +
         (out ? '<div class="out-mask">품절</div>' : '') +
@@ -2263,6 +2483,148 @@
   function renderOrderModal() {
     renderFees();
     updatePayLinks();
+    renderAddMore();
+  }
+
+  function findProductById(id) {
+    for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
+    return null;
+  }
+
+  // ── v40 ② 무료배달 부족금액 '함께 담기' 원터치 추천 ──
+  function togetherPicks() {
+    var c = calc();
+    var shortage = FEE.freeShipMin - c.total;
+    if (!(shortage > 0)) return { shortage: 0, picks: [] };
+    var cands = [];
+    PRODUCTS.forEach(function (p) {
+      if (!p || isSoldOut(p)) return;
+      var q = cart[p.id] || 0;
+      var st = stockLeft(p);
+      if (st !== null && q >= st) return;               // 재고만큼 이미 담았으면 제외
+      var price = getUnitPrice(p, q + 1);                  // 이미 담긴 수량 고려(다량할인 단가)
+      if (!(price > 0)) return;
+      cands.push({ p: p, price: price });
+    });
+    cands.sort(function (a, b) {
+      if (a.price !== b.price) return a.price - b.price;   // 가장 저렴한 순
+      return String(a.p.name).localeCompare(String(b.p.name));
+    });
+    var picks = cands.filter(function (x) { return x.price <= shortage; }).slice(0, 4);
+    if (picks.length < 4) {
+      cands.forEach(function (x) { if (picks.length < 4 && picks.indexOf(x) === -1) picks.push(x); });
+    }
+    return { shortage: shortage, picks: picks };
+  }
+
+  function renderAddMore() {
+    var box = document.getElementById('addMoreBox');
+    if (!box) return;
+    var res = togetherPicks();
+    if (!res.picks.length || !(res.shortage > 0)) { box.hidden = true; return; }
+    var msg = document.getElementById('addMoreMsg');
+    if (msg) msg.innerHTML = '<b>' + esc(won(res.shortage)) + '</b>만 더 담으면 무료배달!';
+    var row = document.getElementById('addMoreRow');
+    if (!row) return;
+    row.innerHTML = res.picks.map(function (x) {
+      var p = x.p;
+      var pid = esc(p.id);
+      var q = cart[p.id] || 0;
+      var th = p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" />' : (p.icon || '🛒');
+      return '<div class="am-card" data-id="' + pid + '">' +
+        '<div class="am-th">' + th + '</div>' +
+        '<div class="am-nm">' + esc(p.name) + '</div>' +
+        '<div class="am-pr">' + won(x.price) + '</div>' +
+        (q > 0 ? '<div class="am-qty">담김 ' + q + '개</div>' : '') +
+        '<button type="button" class="am-add" onclick="addTogether(\'' + pid + '\')">+ 담기</button>' +
+      '</div>';
+    }).join('');
+    box.hidden = false;
+  }
+
+  function addTogether(id) {
+    var p = findProductById(id);
+    if (!p) return;
+    var before = calc().over;
+    changeQty(id, 1);
+    var after = calc().over;
+    if (!before && after) toast('🎉 무료배달 조건 달성! ' + kmText(calc().freeRadiusM) + '까지 무료배달됩니다');
+    else toast(p.name + ' · 1개 담았어요');
+    renderAddMore();
+  }
+
+  function onCartBarClick(ev) {
+    var t = ev && ev.target;
+    if (t && t.closest && t.closest('.btn-order')) return;   // 주문 버튼은 자체 onclick으로 처리
+    if (calc().count > 0) openOrder();
+  }
+
+  // ── v40 ③ 지난 주문 1초 다시 담기 (localStorage mart_last_order_v1) ──
+  var LAST_ORDER_KEY = 'mart_last_order_v1';
+  function lastOrderGet() {
+    try {
+      var raw = window.localStorage.getItem(LAST_ORDER_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.items || !o.items.length) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function saveLastOrder() {
+    try {
+      var items = [];
+      PRODUCTS.forEach(function (p) { if ((cart[p.id] || 0) > 0) items.push({ id: p.id, name: p.name, qty: cart[p.id] }); });
+      if (!items.length) return;
+      window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ items: items, at: new Date().getTime() }));
+    } catch (e) {}
+  }
+  // 지난 주문 중 현재 판매 가능한 상품(품절·재고 0 제외)만 골라낸다
+  function lastOrderMatches() {
+    var o = lastOrderGet();
+    if (!o) return [];
+    var out = [];
+    o.items.forEach(function (it) {
+      if (!it || !it.id) return;
+      var p = findProductById(it.id);
+      if (!p || isSoldOut(p)) return;
+      var q = Math.max(1, Math.floor(Number(it.qty) || 1));
+      var st = stockLeft(p);
+      if (st !== null) q = Math.min(q, st);
+      if (q < 1) return;
+      out.push({ p: p, qty: q });
+    });
+    return out;
+  }
+  function renderReorderBar() {
+    var bar = document.getElementById('reorderBar');
+    var tx = document.getElementById('reorderTx');
+    if (!bar) return;
+    var m = lastOrderMatches();
+    if (!m.length) { bar.hidden = true; return; }
+    var first = m[0].p.name;
+    if (tx) tx.textContent = '🔁 지난 주문 다시 담기 (' + first + (m.length > 1 ? ' 외 ' + (m.length - 1) + '건' : '') + ')';
+    bar.hidden = false;
+  }
+  function reorderLast() {
+    var m = lastOrderMatches();
+    if (!m.length) { renderReorderBar(); toast('다시 담을 수 있는 지난 주문 상품이 없습니다.'); return; }
+    var added = 0;
+    var skipped = 0;
+    m.forEach(function (x) {
+      var p = x.p;
+      var cur = cart[p.id] || 0;
+      var next = cur + x.qty;
+      var st = stockLeft(p);
+      if (st !== null) next = Math.min(next, st);
+      if (next > cur) { cart[p.id] = next; added += next - cur; }
+      else skipped++;
+    });
+    if (!added) { toast('이미 장바구니에 담겨 있거나 재고가 부족해요.'); return; }
+    renderGrid();
+    renderSummary();
+    bumpCart();
+    if (document.getElementById('modalBg').classList.contains('open')) renderOrderModal();
+    toast('지난 주문 ' + m.length + '개 상품을 한 번에 담았어요' + (skipped ? ' (재고·이미 담긴 수량 반영)' : ''));
   }
 
   // 요금표·간단 요약만 갱신 (입력할 때마다 긴 주문내역 글을 다시 만들지 않는다)
@@ -2414,6 +2776,7 @@
 
   function applyFeeInfo(res) {
     if (!res || res.ok !== true || !res.feeConfig) return false;
+    var prevMin = bannerMinPct();
     FEE = mergeFee(res.feeConfig);
     FREE_SHIP = FEE.freeShipMin;
     BASE_FEE_UNDER_30K = FEE.baseFeeUnderMin;
@@ -2422,6 +2785,8 @@
     if (order) applyOrderFormOrder(order);
     renderFeeTexts();
     renderSummary();
+    var minChanged = (prevMin !== bannerMinPct());
+    if (minChanged) { renderHeroSales(); renderSpecials(); if (curCat === 'special') renderGrid(); }
     if (document.getElementById('feeSummary')) renderOrderModal();
     // 배달설정이 늦게 도착했을 때도 주소 결과의 무료 반경 문구를 최신 값으로 맞춘다
     if (deliveryInfo) { try { applyDistanceResult(deliveryInfo, elVal('addrInput')); } catch (e) {} }
@@ -3627,6 +3992,8 @@
         return;
       }
       lastOrderNo = res.orderNo || '';
+      saveLastOrder();                      // v40: 마지막 주문 내역을 localStorage(mart_last_order_v1)에 저장
+      renderReorderBar();
       saveMyInfo();                         // 주문에 쓴 정보를 기억해 둔다(다음 주문 때 자동 입력)
       // 서버 저장이 끝난 뒤에만 완료 화면을 띄운다(확정 금액 그대로). 실패·검증 실패면 여기 오지 않는다.
       // 네 가지 결제수단 모두 완료 화면을 띄우고, 송금 앱 이동은 카카오페이·토스뱅크 완료 화면의 버튼으로만 한다.
@@ -3654,7 +4021,8 @@
   }
 
   function applyProducts(list) {
-    if (!list || !list.length) return;
+    if (!list) return;
+    productsReady = true;
     var sig = productsSignature(list);
     PRODUCTS = list;
     var trimmed = trimCartToStock();
@@ -3663,15 +4031,24 @@
     if (sig === productsSig && !trimmed) {
       renderSummary();
       renderHeroSales();
+      renderSpecials();
+      renderReorderBar();
       if (document.getElementById('modalBg').classList.contains('open')) renderOrderModal();
       return;
     }
+    var firstReady = !productsSig;
     productsSig = sig;
     buildCats();
     renderChips();
     renderGrid();
+    if (firstReady) {
+      var g = document.getElementById('grid');
+      if (g) { g.classList.remove('g-in'); void g.offsetWidth; g.classList.add('swap-in'); }
+    }
     renderSummary();
     renderHeroSales();
+    renderSpecials();
+    renderReorderBar();
     if (detailId) renderDetail();
     var hd = document.getElementById('hdCount');
     if (hd) hd.textContent = '상품 ' + list.length + '개 · 24시간 주문';
@@ -3691,10 +4068,16 @@
   function loadLiveProducts() {
     SERVER.getProducts().then(function (list) {
       liveLoaded = true;
+      liveRetry = 0;
       applyProducts(list);
+      // 서버 상품에 사진이 없는 경우에만 한 번 더 사진을 받아온다(보통은 products 응답에 이미 포함)
+      var needImg = false;
+      for (var i = 0; i < PRODUCTS.length; i++) if (!PRODUCTS[i].image) { needImg = true; break; }
+      if (needImg) loadAssets();
     }).catch(function () {
       var hd = document.getElementById('hdCount');
       if (hd) hd.textContent = '상품 목록 재연결 중...';
+      if (!productsReady && liveRetry < 2) { liveRetry++; setTimeout(loadLiveProducts, 1200 * liveRetry); }
     });
   }
 
@@ -3708,7 +4091,7 @@
         if (imgs[p.id] && !p.image) { changed = true; return Object.assign({}, p, { image: imgs[p.id] }); }
         return p;
       });
-      if (changed) renderGrid();
+      if (changed) { renderGrid(); renderSpecials(); }
       renderHeroSales();
     }).catch(function () {});
   }
@@ -3933,23 +4316,35 @@
     restoreMyInfo();
     buildCats();
     renderChips();
-    if (INIT && INIT.items && INIT.items.length) {
-      if (document.getElementById('hdCount')) document.getElementById('hdCount').textContent = '상품 ' + INIT.items.length + '개 · 24시간 주문';
-    } else {
-      document.getElementById('grid').innerHTML = skeletonGrid(6);
-    }
     renderFeeTexts();
-    renderGrid();
-    renderSummary();
-    renderHeroSales();
     refreshOrderWindow();
     heroSwipe();
     heroRestart();
-    loadAssets();
-    if (!(INIT && INIT.items && INIT.items.length)) loadLiveProducts();
-    else { liveLoaded = true; productsSig = productsSignature(PRODUCTS); }
     watchFootCta();
     watchHeader();
+    if (INIT && INIT.items && INIT.items.length) {
+      // 구글 사이트(INIT_DATA) 경로 — 상품이 HTML에 이미 심겨 있어 바로 그린다.
+      productsReady = true;
+      PRODUCTS = INIT.items.slice();
+      productsSig = productsSignature(PRODUCTS);
+      liveLoaded = true;
+      if (document.getElementById('hdCount')) document.getElementById('hdCount').textContent = '상품 ' + INIT.items.length + '개 · 24시간 주문';
+      renderGrid();
+      renderSummary();
+      renderHeroSales();
+      renderSpecials();
+      renderReorderBar();
+      loadAssets();
+    } else {
+      // GitHub Pages 경로 — HTML에 이미 심어 둔 2열 스켈레톤을 유지하고 서버 응답을 기다린다.
+      PRODUCTS = [];
+      renderSummary();
+      loadLiveProducts();
+      // 서버가 오래 응답하지 않으면 기본 상품 목록으로 내려간다(빈 화면 방지)
+      setTimeout(function () {
+        if (!productsReady) applyProducts(DEFAULT_PRODUCTS.slice());
+      }, 8000);
+    }
     // 배달료 설정은 화면 글자에 이미 기본값이 있으므로, 첫 화면을 그린 뒤에 확인한다
     setTimeout(refreshFee, 400);
     // 사진 페이드인이 어떤 이유로든 시작되지 않은 경우를 대비한 안전장치
