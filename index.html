@@ -689,9 +689,15 @@
     border: 1.5px solid #dfe3e8; background: #fff; color: #374151;
   }
   .btn-bank { color: var(--brand-d); border-color: #c6e7d6; background: #f3fcf7; }
-  .btn-card { color: #1f2937; border-color: #d9dde4; background: #f7f8fa; }
+  .btn-card { color: #1f2937; border-color: #d9dde4; background: #f7f8fa; flex-direction: column; gap: 2px; }
+  .btn-card .card-only { display: inline-block; font-size: 9.5px; font-weight: 800; line-height: 1.2; padding: 1px 5px; border-radius: 999px; background: #e5e7eb; color: #6b7280; white-space: nowrap; }
   .btn-bank:active, .btn-card:active { transform: scale(.97); }
   .btn-bank.on, .btn-card.on { border-color: #15803d; background: #e9f7ef; color: #14532d; box-shadow: 0 0 0 2.5px rgba(21,128,61,.25); }
+  /* 만나서 카드결제 — 익일 배송 전용 (그 외 배송방식에서는 흐림·클릭 불가) */
+  .btn-card.off, .btn-card:disabled { opacity: .45; background: #f1f3f5; border-color: #e2e5ea; color: #9aa1ab; cursor: not-allowed; box-shadow: none; transform: none; }
+  .btn-card.off:active, .btn-card:disabled:active { transform: none; }
+  .card-only-note { margin-top: 7px; font-size: 11.5px; font-weight: 800; color: #6b7280; line-height: 1.45; word-break: keep-all; }
+  .card-only-note b { color: #14532d; }
   .btn-kakao { background: #fee500; color: #3c1e1e; }
   .btn-kakao:active { background: #f5dc00; }
   .btn-toss { background: #e8f3ff; color: #1b64da; border-color: #bfdcff; }
@@ -1206,7 +1212,8 @@
       <button type="button" class="myinfo-clr" id="clearMyInfoBtn" onclick="clearMyInfo()">저장된 내 정보 지우기</button>
     </div>
 
-    <div class="box">
+    <div id="orderSections">
+    <div class="box" data-of="address">
       <div class="box-t">📍 배달 받으실 주소<span class="req">*</span></div>
       <input class="inp inp-ro" id="addrInput" type="text" readonly inputmode="none" autocomplete="off" placeholder="아래 '주소 검색' 버튼을 눌러 주소를 선택해 주세요" onclick="openPostcode()" onpointerup="openPostcode()" onkeydown="if(event.key==='Enter') openPostcode()" />
       <div class="row2">
@@ -1244,18 +1251,18 @@
       </div>
     </div>
 
-    <div class="box">
+    <div class="box" data-of="phone">
       <div class="box-t">📞 전화번호<span class="req">*</span></div>
       <input class="inp" id="phoneInput" type="tel" inputmode="numeric" placeholder="010-1234-5678" oninput="formatPhoneInput(this); renderOrderModal()" />
       <div class="hint">연락 가능한 번호를 남겨주세요. 배달 기사님이 연락드립니다.</div>
     </div>
 
-    <div class="box">
+    <div class="box" data-of="request">
       <div class="box-t">📝 요청사항</div>
       <input class="inp" id="memoInput" type="text" placeholder="예: 문 앞에 놓아주세요 등" oninput="renderOrderModal()" />
     </div>
 
-    <div class="box">
+    <div class="box" data-of="speed">
       <div class="box-t">🚚 배달방식 선택<span class="req">*</span></div>
       <div class="speed-wrap">
         <div class="speed-head">배달 방식을 골라 주세요 <span>선택하면 금액이 바로 바뀝니다</span></div>
@@ -1293,8 +1300,7 @@
       <div class="speed-state">선택: <b id="speedState">일반 배송 · 추가금 없음</b></div>
     </div>
 
-    <div class="fees" id="feeSummary"></div>
-    <div class="box">
+    <div class="box" data-of="payment">
       <div class="box-t">💳 결제방법<span class="req">*</span></div>
       <div class="dep-card">
         <div class="dep-k" id="depK">입금 계좌 · 선입금</div>
@@ -1311,8 +1317,9 @@
         </div>
         <div class="dep-btns">
           <button type="button" class="btn-bank" id="bankPayBtn" onclick="return pickBankTransfer(event)">🏦 직접 계좌이체</button>
-          <button type="button" class="btn-card" id="cardPayBtn" onclick="pickMeetCard()">💳 만나서 카드결제</button>
+          <button type="button" class="btn-card off" id="cardPayBtn" onclick="pickMeetCard()" aria-disabled="true" disabled><span>💳 만나서 카드결제</span><small class="card-only">익일 배송 전용</small></button>
         </div>
+        <div class="card-only-note" id="cardOnlyNote">💳 만나서 카드결제는 <b>익일 배송</b>에서만 선택할 수 있어요.</div>
         <div class="dep-state">결제수단 <b id="payStateName">계좌이체(선입금)</b></div>
         <div class="dep-note" id="payNote">결제수단을 선택한 뒤 <b>주문하기</b>를 누르면 주문 접수 후 송금 화면이 열립니다. 직접 계좌이체는 계좌번호가 복사됩니다.</div>
       </div>
@@ -1333,7 +1340,9 @@
         <input class="inp" id="receiptNoInput" type="tel" inputmode="numeric" style="margin-top:8px;display:none;" placeholder="개인 : 전화번호 / 사업자 : 사업자번호" oninput="renderOrderModal()" />
       </div>
     </div>
+    </div>
 
+    <div class="fees" id="feeSummary"></div>
     <div class="osum-brief" id="orderBrief"></div>
     <button type="button" class="osum-toggle" id="osumToggle" onclick="toggleOrderText()">📋 주문 내역 자세히 보기 ▾</button>
     <div class="osum" id="orderText" hidden></div>
@@ -1452,6 +1461,7 @@
       }
       return apiGet({ action: 'products' }).then(function (r) {
         if (!r || r.ok !== true) throw new Error('상품 목록을 불러오지 못했습니다.');
+        if (r.orderFormOrder) applyOrderFormOrder(r.orderFormOrder);
         return r.items || [];
       });
     },
@@ -1496,11 +1506,12 @@
 
 <script>
   // 배달료 · 할증 설정 — 서버(`배달설정` 시트) 값이 내려오면 그 값을 쓰고, 없으면 지금 운영 기준.
+  // (운영 서버 값: 3만원 이상/미만 모두 반경 1.5km 무료 · 초과 100m당 100원 · 심야 23:00~03:00 +1,000원)
   var FEE_DEFAULT = {
     freeShipMin: 30000, baseFeeUnderMin: 3000,
-    freeRadiusUnderMinM: 1000, freeRadiusOverMinM: 2000,
-    distStepM: 100, distStepFee: 200,
-    nightEnabled: false, nightStartHour: 22, nightEndHour: 4, nightFee: 1000
+    freeRadiusUnderMinM: 1500, freeRadiusOverMinM: 1500,
+    distStepM: 100, distStepFee: 100,
+    nightEnabled: true, nightStartHour: 23, nightEndHour: 3, nightFee: 1000
   };
   function feeNumber(v, min, max, dflt) {
     var n = Number(v);
@@ -1519,7 +1530,9 @@
     o.freeRadiusOverMinM = Math.round(feeNumber(r.freeRadiusOverMinM, 500, 10000, d.freeRadiusOverMinM));
     o.distStepM = Math.round(feeNumber(r.distStepM, 10, 1000, d.distStepM));
     o.distStepFee = Math.round(feeNumber(r.distStepFee, 0, 10000, d.distStepFee));
-    o.nightEnabled = (r.nightEnabled === true || r.nightEnabled === 'true' || r.nightEnabled === 1);
+    o.nightEnabled = (r.nightEnabled === undefined || r.nightEnabled === null)
+      ? !!d.nightEnabled
+      : (r.nightEnabled === true || r.nightEnabled === 'true' || r.nightEnabled === 1);
     o.nightStartHour = Math.round(feeNumber(r.nightStartHour, 0, 23, d.nightStartHour));
     o.nightEndHour = Math.round(feeNumber(r.nightEndHour, 0, 23, d.nightEndHour));
     o.nightFee = Math.round(feeNumber(r.nightFee, 0, 100000, d.nightFee));
@@ -1595,6 +1608,49 @@
   function speedFeeFor(t) {
     var v = SPEED_FEE[t];
     return (typeof v === 'number') ? v : 0;
+  }
+  // 만나서 카드결제는 '익일 배송' 전용 (v36)
+  var CARD_ONLY_MSG = '만나서 카드결제는 익일 배송에서만 선택할 수 있어요.';
+  function isCardAllowed() { return deliveryType === SPEED_NEXT; }
+
+  // ── 주문서 항목 순서 (v36) — 서버 `배달설정` 시트의 orderFormOrder 대로 5개 섹션을 배치 ──
+  var ORDER_FORM_ITEMS = ['address', 'phone', 'request', 'speed', 'payment'];
+  var ORDER_FORM_ORDER = ORDER_FORM_ITEMS.slice();
+  function normalizeOrderFormOrder(v) {
+    var arr = null;
+    if (Object.prototype.toString.call(v) === '[object Array]') arr = v;
+    else if (typeof v === 'string' && v) {
+      try { var parsed = JSON.parse(v); if (Object.prototype.toString.call(parsed) === '[object Array]') arr = parsed; } catch (e0) {}
+      if (!arr) arr = v.split(',');
+    }
+    var out = [];
+    if (arr) {
+      for (var i = 0; i < arr.length; i++) {
+        var k = String(arr[i] == null ? '' : arr[i]).trim();
+        if (ORDER_FORM_ITEMS.indexOf(k) !== -1 && out.indexOf(k) === -1) out.push(k);
+      }
+    }
+    for (var j = 0; j < ORDER_FORM_ITEMS.length; j++) {
+      if (out.indexOf(ORDER_FORM_ITEMS[j]) === -1) out.push(ORDER_FORM_ITEMS[j]);
+    }
+    return out;
+  }
+  function applyOrderFormOrder(v) {
+    var order = normalizeOrderFormOrder(v);
+    if (order.join(',') === ORDER_FORM_ORDER.join(',')) return false;
+    var box = document.getElementById('orderSections');
+    if (!box) return false;
+    ORDER_FORM_ORDER = order;
+    // 같은 DOM 노드를 순서대로 다시 붙인다 — 입력해 둔 값은 그대로 유지된다.
+    for (var i = 0; i < order.length; i++) {
+      var el = null;
+      var kids = box.children;
+      for (var j = 0; j < kids.length; j++) {
+        if (kids[j].getAttribute && kids[j].getAttribute('data-of') === order[i]) { el = kids[j]; break; }
+      }
+      if (el) box.appendChild(el);
+    }
+    return true;
   }
 
   // 카카오페이 은행송금(토스뱅크 1000-0034-6410) · 결제 금액 자동 기입
@@ -1677,6 +1733,7 @@
     var blocked = isFastBlocked();
     var changed = false;
     if (blocked && deliveryType === SPEED_FAST) { deliveryType = SPEED_NORMAL; changed = true; }
+    if (enforceCardEligibility(false)) changed = true;
     updateSpeedUI();
     if (changed) { renderFees(); updatePayLinks(); }
     return changed;
@@ -2394,6 +2451,8 @@
     FREE_SHIP = FEE.freeShipMin;
     BASE_FEE_UNDER_30K = FEE.baseFeeUnderMin;
     if (res.ts) SERVER_SKEW_MS = Number(res.ts) - Date.now();
+    var order = res.orderFormOrder || (res.feeConfig && res.feeConfig.orderFormOrder);
+    if (order) applyOrderFormOrder(order);
     renderFeeTexts();
     renderSummary();
     if (document.getElementById('feeSummary')) renderOrderModal();
@@ -2480,8 +2539,13 @@
     return false;
   }
 
-  // 만나서 카드결제 — 입금자명·현금영수증은 받지 않는다(후불)
+  // 만나서 카드결제 — 익일 배송에서만 선택할 수 있다(후불)
   function pickMeetCard() {
+    if (deliveryType !== SPEED_NEXT) {
+      updatePayUI();
+      toast(CARD_ONLY_MSG);
+      return;
+    }
     payMethod = PAY_CARD;
     cashReceipt = '';
     var rNo = document.getElementById('receiptNoInput');
@@ -2490,6 +2554,33 @@
     updatePayUI();
     renderOrderModal();
     toast('만나서 카드결제로 선택되었습니다 · 배달 시 카드로 결제');
+  }
+
+  // 만나서 카드결제를 골라 둔 상태에서 단시간·일반 배송으로 바꾸면 카카오페이로 자동 전환
+  function enforceCardEligibility(showToast) {
+    if (payMethod === PAY_CARD && deliveryType !== SPEED_NEXT) {
+      payMethod = PAY_KAKAO;
+      if (!cashReceipt) cashReceipt = 'N';
+      updatePayUI();
+      if (showToast) toast(CARD_ONLY_MSG);
+      return true;
+    }
+    return false;
+  }
+
+  // 만나서 카드결제 버튼 활성/비활성 — 익일 배송일 때만 누를 수 있다
+  function updateCardPayAvailability() {
+    var cd = document.getElementById('cardPayBtn');
+    var note = document.getElementById('cardOnlyNote');
+    var allowed = (deliveryType === SPEED_NEXT);
+    if (cd) {
+      var isCard = (payMethod === PAY_CARD);
+      cd.className = 'btn-card' + (isCard ? ' on' : '') + (allowed ? '' : ' off');
+      cd.disabled = !allowed;
+      cd.setAttribute('aria-disabled', allowed ? 'false' : 'true');
+      cd.title = allowed ? '익일 배송에서 만나서 카드결제를 선택할 수 있습니다' : CARD_ONLY_MSG;
+    }
+    if (note) note.style.display = allowed ? 'none' : 'block';
   }
 
   // 송금 앱 열기 — 주문 완료 화면의 버튼과 자동 이동 시도가 같이 쓴다.
@@ -2705,8 +2796,10 @@
       return;
     }
     deliveryType = t;
+    var cardSwitched = enforceCardEligibility(false);
     updateSpeedUI();
     renderOrderModal();
+    if (cardSwitched) toast(CARD_ONLY_MSG);
   }
 
   function updateSpeedUI() {
@@ -2735,6 +2828,7 @@
         state.textContent = deliveryType + (fee > 0 ? ' · 추가 ' + won(fee) : (fee < 0 ? ' · 할인 ' + won(-fee) : ' · 추가금 없음'));
       }
     }
+    updateCardPayAvailability();
   }
 
   function setCashReceipt(v) {
@@ -2760,7 +2854,11 @@
     if (kk) { kk.className = 'btn-kakao' + (payMethod === PAY_KAKAO ? ' on' : ''); kk.setAttribute('aria-pressed', payMethod === PAY_KAKAO ? 'true' : 'false'); }
     if (ts) { ts.className = 'btn-toss' + (payMethod === PAY_TOSS ? ' on' : ''); ts.setAttribute('aria-pressed', payMethod === PAY_TOSS ? 'true' : 'false'); }
     if (bk) bk.className = 'btn-bank' + (payMethod === PAY_BANK ? ' on' : '');
-    if (cd) cd.className = 'btn-card' + (isCard ? ' on' : '');
+    if (cd) {
+      cd.className = 'btn-card' + (isCard ? ' on' : '') + (isCardAllowed() ? '' : ' off');
+      cd.disabled = !isCardAllowed();
+      cd.setAttribute('aria-disabled', isCardAllowed() ? 'false' : 'true');
+    }
     if (stateName) stateName.textContent = payMethod || PAY_DEFAULT;
     if (yBtn) yBtn.className = 'pay' + (cashReceipt === 'Y' ? ' on' : '');
     if (nBtn) nBtn.className = 'pay' + (cashReceipt === 'N' ? ' on' : '');
@@ -2780,6 +2878,7 @@
     var callNoti = document.getElementById('orderCallNoti');
     if (callNoti) callNoti.style.display = isCard ? '' : 'none';
     updateSpeedUI();
+    updateCardPayAvailability();
     markPayBtnState(calc().grandTotal);
     updatePaySafetyNote(calc().grandTotal);
   }
@@ -2790,7 +2889,13 @@
     if (!el) return;
     var min = (BIZ && BIZ.escrowMin) ? BIZ.escrowMin : 50000;
     var isPrepaid = (payMethod !== PAY_CARD);   // 기본값(계좌이체 선입금) 포함
-    el.style.display = (isPrepaid && Number(amt || 0) >= Number(min)) ? 'block' : 'none';
+    var show = (isPrepaid && Number(amt || 0) >= Number(min));
+    if (show) {
+      el.innerHTML = isCardAllowed()
+        ? '💡 5만 원 이상 주문은 ‘만나서 카드결제’ 이용을 권장합니다.'
+        : '💡 5만 원 이상 주문은 ‘익일 배송 + 만나서 카드결제’ 이용을 권장합니다.';
+    }
+    el.style.display = show ? 'block' : 'none';
   }
 
   function showOrderErr(msg) {
@@ -2819,6 +2924,7 @@
     if (phoneDigits.length < 9) return { ok: false, focus: 'phoneInput', msg: '전화번호를 입력해 주세요. (예: 010-1234-5678)' };
     var addrEl = document.getElementById('addrInput');
     if (!addrEl.value.trim()) return { ok: false, focus: 'addrFindBtn', msg: '주소 검색 버튼으로 배달 주소를 선택해 주세요.' };
+    if (payMethod === PAY_CARD && deliveryType !== SPEED_NEXT) return { ok: false, focus: 'cardPayBtn', msg: CARD_ONLY_MSG };
     if (!payMethod) payMethod = PAY_DEFAULT;
     if (payMethod !== PAY_CARD && !getDepositor()) return { ok: false, focus: 'depositorInput', msg: '입금자명(주문자 성함)을 입력해 주세요.' };
     if (payMethod !== PAY_CARD && cashReceipt === 'Y' && getReceiptNo().replace(/[^0-9]/g, '').length < 8) {
@@ -3847,6 +3953,7 @@
   });
 
   function boot() {
+    applyOrderFormOrder((INIT && (INIT.orderFormOrder || (INIT.fee && INIT.fee.orderFormOrder))) || ORDER_FORM_ITEMS);
     restoreMyInfo();
     buildCats();
     renderChips();
