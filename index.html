@@ -3,17 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0e8a5f" />
+<meta name="theme-color" content="#15803d" />
 <title>무인 식자재마트 · 안성맞춤대로 1099</title>
 <!--INIT_DATA-->
 <style>
   :root {
-    --brand: #0e8a5f;
-    --brand-d: #0a6b4a;
-    --brand-soft: #e8f6ef;
-    --cta: #ff5a1f;
-    --cta-d: #e8480f;
-    --cta-soft: #fff3ed;
+    /* 🌿 프레시 그린 단일 브랜드 팔레트 — 주문서 '주문하기'와 같은 딥그린 계열 */
+    --brand: #15803d;
+    --brand-d: #14532d;
+    --brand-soft: #eaf7ef;
+    --cta: #15803d;
+    --cta-d: #14532d;
+    --cta-soft: #e9f7ef;
     --text: #12161c;
     --sub: #6b7280;
     --mute: #9aa1ab;
@@ -78,7 +79,7 @@
     background: var(--cta); color: #fff; font-family: inherit;
     font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; line-height: 1;
     padding: 7px 10px; cursor: pointer; min-height: 32px;
-    box-shadow: 0 3px 10px rgba(255,90,31,.28);
+    box-shadow: 0 3px 10px rgba(21,128,61,.26);
   }
   .hd-cart.on { display: inline-flex; }
   .hd-cart:active { background: var(--cta-d); }
@@ -92,7 +93,7 @@
     transition: background .15s, border-color .15s, box-shadow .15s;
   }
   .search input::placeholder { color: var(--mute); font-weight: 600; }
-  .search input:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(14,138,95,.10); }
+  .search input:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(21,128,61,.10); }
   .search .ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: .55; }
   .search .clr {
     position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
@@ -111,7 +112,7 @@
     white-space: nowrap;
     transition: background .18s ease, color .18s ease, border-color .18s ease, transform .12s ease, box-shadow .18s ease;
   }
-  .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 3px 10px rgba(14,138,95,.22); }
+  .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 3px 10px rgba(21,128,61,.22); }
   .chip:active { transform: scale(.95); }
 
   /* ── 히어로 캐러셀 ── */
@@ -134,18 +135,18 @@
   .hslide.t1 { background: linear-gradient(118deg, #eff0fb 0%, #e8eaf9 52%, #f2f3fd 100%); }
   .hslide.t2 { background: linear-gradient(118deg, #edfdf6 0%, #e2f9ef 52%, #eafaf3 100%); }
   .hslide.t3 { background: linear-gradient(118deg, #1e2246 0%, #232a52 55%, #1a1e3c 100%); }
-  /* ── 초특가 세일 배너 (관리자 세일가가 있으면 맨 앞에 동적으로 생긴다) ── */
-  .hslide.sale { background: linear-gradient(118deg, #ff5a1f 0%, #e8480f 52%, #c2410c 100%); }
+  /* ── 초특가 세일 배너 (관리자 세일가가 있으면 맨 앞에 동적으로 생긴다) — 블록은 브랜드 딥그린, 할인율·배지에만 웜 톤 유지 ── */
+  .hslide.sale { background: linear-gradient(118deg, #166534 0%, #14532d 55%, #0f3d22 100%); }
   .hslide.sale .hsl-badge {
     background: #fff; color: #c2410c; border-color: rgba(255,255,255,.6);
     font-size: 11px; font-weight: 900;
   }
   .hslide.sale .hsl-txt h1 { color: #fff; font-size: 19px; }
-  .hslide.sale .hsl-txt h2 { color: #fff3b0; font-size: 21px; letter-spacing: -1px; }
+  .hslide.sale .hsl-txt h2 { color: #fcd34d; font-size: 21px; letter-spacing: -1px; }
   .hslide.sale .hsl-txt p { color: rgba(255,255,255,.92); font-size: 11.5px; }
   .hslide.sale .hsl-txt p s { color: rgba(255,255,255,.66); font-weight: 700; }
   .hslide.sale .hsl-txt p b { color: #fff; font-size: 14px; font-weight: 900; }
-  .hslide.sale .hsl-fig { background: rgba(255,255,255,.22); box-shadow: 0 10px 26px rgba(120,30,0,.28); }
+  .hslide.sale .hsl-fig { background: rgba(255,255,255,.18); box-shadow: 0 10px 26px rgba(6,46,25,.32); }
   .hslide.sale .hsl-in { cursor: pointer; }
   @media (max-width: 430px) {
     .hslide.sale .hsl-txt h1 { font-size: 15.5px; }
@@ -165,7 +166,7 @@
     padding: 4px 9px; border-radius: 999px; margin-bottom: 8px;
     border: 1px solid rgba(91,75,214,.18);
   }
-  .hslide.t2 .hsl-badge { color: var(--brand-d); border-color: rgba(14,138,95,.22); }
+  .hslide.t2 .hsl-badge { color: var(--brand-d); border-color: rgba(21,128,61,.22); }
   .hslide.t3 .hsl-badge { background: rgba(255,255,255,.14); color: #eae6ff; border-color: rgba(255,255,255,.22); }
   .hsl-txt h1 {
     margin: 0 0 3px; font-size: 20px; line-height: 1.28; letter-spacing: -0.9px;
@@ -178,7 +179,7 @@
   .hslide.t3 .hsl-txt h1 em { color: #ffd166; }
   .hsl-txt h2 {
     margin: 0 0 7px; font-size: 16.5px; line-height: 1.26; letter-spacing: -0.7px;
-    color: #ff5a1f; font-weight: 900;
+    color: var(--brand); font-weight: 900;
   }
   .hsl-txt p { margin: 0; font-size: 11px; line-height: 1.5; color: #5a6080; font-weight: 700; }
   .hslide.t2 .hsl-txt p { color: #4d6f63; }
@@ -280,8 +281,8 @@
   .ship-top .pct { color: var(--cta); font-weight: 900; font-size: 12px; flex-shrink: 0; }
   .ship-top.ok .pct { color: var(--brand); }
   .track { height: 8px; background: #eff1f4; border-radius: 999px; overflow: hidden; }
-  .fill { height: 100%; width: 0; background: linear-gradient(90deg, #ff9c5b, var(--cta)); border-radius: 999px; transition: width .35s cubic-bezier(.4,0,.2,1), background .25s ease; }
-  .fill.ok { background: linear-gradient(90deg, #22c088, var(--brand)); }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, #86efac, #22c55e); border-radius: 999px; transition: width .35s cubic-bezier(.4,0,.2,1), background .25s ease; }
+  .fill.ok { background: linear-gradient(90deg, #34d399, var(--brand)); }
 
   /* ── 섹션 헤더 ── */
   .sec-hd {
@@ -332,7 +333,7 @@
   }
   .flag.hot { background: linear-gradient(120deg, #ff7043, #ff4d17); }
   .flag.sale { background: linear-gradient(120deg, #7c5cff, #5b4bd6); }
-  .flag.ship { background: linear-gradient(120deg, #14b47c, #0e8a5f); }
+  .flag.ship { background: linear-gradient(120deg, #22c55e, #15803d); }
   .body { padding: 9px 10px 11px; display: flex; flex-direction: column; flex: 1; }
   .spec-tag {
     align-self: flex-start; font-size: 10px; font-weight: 900; color: #5b6472;
@@ -366,7 +367,7 @@
   .btn-add {
     width: 100%; border: none; background: var(--cta); color: #fff;
     font-size: 13px; font-weight: 900; padding: 10px 0; border-radius: 10px; cursor: pointer;
-    box-shadow: 0 3px 10px rgba(255,90,31,.22); transition: background .15s, box-shadow .15s;
+    box-shadow: 0 3px 10px rgba(21,128,61,.22); transition: background .15s, box-shadow .15s;
   }
   .btn-add:hover { background: var(--cta-d); }
   .btn-add.dis { background: #e3e6ea; color: #9aa1ab; box-shadow: none; cursor: default; }
@@ -474,7 +475,7 @@
     border: none; background: var(--cta); color: #fff;
     font-size: 14.5px; font-weight: 900; padding: 14px 20px; border-radius: 13px;
     cursor: pointer; white-space: nowrap;
-    box-shadow: 0 5px 16px rgba(255,90,31,.30);
+    box-shadow: 0 5px 16px rgba(21,128,61,.28);
     transition: background .15s, box-shadow .15s, opacity .15s;
   }
   .btn-order:disabled { background: #e3e6ea; color: #9aa1ab; box-shadow: none; cursor: not-allowed; }
@@ -979,7 +980,7 @@
   .d-add {
     width: 100%; height: 52px; border: none; border-radius: 14px;
     background: var(--cta); color: #fff; font-size: 15.5px; font-weight: 900;
-    cursor: pointer; box-shadow: 0 5px 16px rgba(255,90,31,.28); letter-spacing: -0.3px;
+    cursor: pointer; box-shadow: 0 5px 16px rgba(21,128,61,.26); letter-spacing: -0.3px;
   }
   .d-add:active { background: var(--cta-d); }
   .d-add.dis { background: #e3e6ea; color: #9aa1ab; box-shadow: none; }
@@ -2223,7 +2224,7 @@
 
     document.getElementById('feeSummary').innerHTML =
       '<div class="fee"><span>상품 총금액' + (c.savings > 0 ? ' <s style="color:#9aa1ab;font-weight:700;">' + won(c.listTotal) + '</s>' : '') + '</span><b>' + won(c.total) + '</b></div>' +
-      (c.savings > 0 ? '<div class="fee"><span>' + discountLabel(c) + '</span><b style="color:#0e8a5f;">-' + won(c.savings) + '</b></div>' : '') +
+      (c.savings > 0 ? '<div class="fee"><span>' + discountLabel(c) + '</span><b style="color:#15803d;">-' + won(c.savings) + '</b></div>' : '') +
       '<div class="fee"><span>기본 배달료 (' + (c.over ? moneyShort(FEE.freeShipMin) + ' 이상 무료' : moneyShort(FEE.freeShipMin) + ' 미만') + ')</span><b>' + won(c.baseFee) + '</b></div>' +
       '<div class="fee"><span>거리 할증 (' + distLabel + ')</span><b>' + (deliveryInfo ? won(c.distFee) : '미계산') + '</b></div>' +
       (c.nightApplied ? '<div class="fee night"><span>🌙 심야 할증 (' + nightTimeText() + ')</span><b>' + won(c.nightFee) + '</b></div>' : '') +
