@@ -800,6 +800,15 @@
   .consent.shake { animation: consShake .3s ease; }
   .consent-err { display: none; margin: -4px 0 10px 2px; font-size: 11px; font-weight: 900; color: var(--red); line-height: 1.45; letter-spacing: -0.3px; }
   .consent-err.show { display: block; }
+  /* 동의 항목 2개(수집·이용 / 바로고 제3자 제공) 묶음 */
+  .consent-group { margin-bottom: 10px; }
+  .consent-group .consent { margin-bottom: 6px; }
+  .consent-group .consent:last-child { margin-bottom: 0; }
+  /* 5만 원 이상 선입금 시 만나서 카드결제 권장 안내 (주문을 막지 않는 부드러운 문구) */
+  .pay-safe {
+    margin-top: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px;
+    padding: 10px 12px; font-size: 11.5px; font-weight: 800; color: #92400e; line-height: 1.5; letter-spacing: -0.3px; word-break: keep-all;
+  }
 
   /* ── 저장된 내 정보 (이 기기에만 저장 · localStorage) ── */
   .myinfo {
@@ -1144,6 +1153,7 @@
       <div class="r"><dt>고객센터</dt><dd><a href="tel:01051783691">010-5178-3691</a></dd></div>
       <div class="r"><dt>이메일</dt><dd><a href="mailto:xyz8686@naver.com">xyz8686@naver.com</a></dd></div>
       <div class="r"><dt>호스팅 제공자</dt><dd>GitHub, Inc.</dd></div>
+      <div class="r"><dt>구매안전 안내</dt><dd id="legalEscrow">5만 원 미만 소액 선입금 · 5만 원 이상 만나서 카드결제 권장</dd></div>
     </dl>
     <div class="legal-links">
       <button type="button" onclick="openPolicy('terms')">이용약관</button>
@@ -1305,6 +1315,8 @@
         <div class="dep-state">결제수단 <b id="payStateName">계좌이체(선입금)</b></div>
         <div class="dep-note" id="payNote">결제수단을 선택한 뒤 <b>주문하기</b>를 누르면 주문 접수 후 송금 화면이 열립니다. 직접 계좌이체는 계좌번호가 복사됩니다.</div>
       </div>
+      <!-- 5만 원 이상 + 선입금(카카오페이·토스뱅크·직접 계좌이체)일 때만 보이는 권장 안내 (updatePayUI) -->
+      <div class="pay-safe" id="paySafetyNote" style="display:none;">💡 5만 원 이상 주문은 ‘만나서 카드결제’ 이용을 권장합니다.</div>
 
       <div id="depositorBox" style="margin-top:12px;">
         <div class="box-t">🙋 입금자명 (주문자 성함)<span class="req">*</span></div>
@@ -1328,13 +1340,22 @@
     <!-- 02 확인 전화 안내 — 만나서 카드결제를 골랐을 때만 보인다(updatePayUI) -->
     <div class="noti" id="orderCallNoti" style="display:none;">📞 놀라지 마세요!! 주문 확인을 위해 <b>02 번호</b>로 전화가 갑니다!<span>전화를 받아주셔야 주문이 접수·출발됩니다.</span></div>
 
-    <!-- 개인정보 수집·이용 및 제3자 제공 동의 (결제 단계 · 주문하기 바로 위) -->
-    <div class="consent" id="consentBox">
-      <label class="consent-lb" for="consentChk">
-        <input type="checkbox" id="consentChk" onchange="onConsentChange()" />
-        <span class="consent-tx"><b>[필수]</b> 개인정보 수집·이용 및 배달대행(바로고) 제3자 제공에 동의합니다.</span>
-      </label>
-      <button type="button" class="consent-more" onclick="openPolicy('consent')">내용 보기</button>
+    <!-- 개인정보 동의 2개 분리 (결제 단계 · 주문하기 바로 위) : ① 수집·이용 ② 배달대행(바로고) 제3자 제공 — 둘 다 체크해야 주문 접수 -->
+    <div class="consent-group" id="consentBox">
+      <div class="consent" id="consentUseBox">
+        <label class="consent-lb" for="consentUseChk">
+          <input type="checkbox" id="consentUseChk" onchange="onConsentChange()" />
+          <span class="consent-tx"><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
+        </label>
+        <button type="button" class="consent-more" onclick="openPolicy('consentUse')">내용 보기</button>
+      </div>
+      <div class="consent" id="consentThirdBox">
+        <label class="consent-lb" for="consentThirdChk">
+          <input type="checkbox" id="consentThirdChk" onchange="onConsentChange()" />
+          <span class="consent-tx"><b>[필수]</b> 배달대행(바로고) 개인정보 제3자 제공에 동의합니다.</span>
+        </label>
+        <button type="button" class="consent-more" onclick="openPolicy('consentThird')">내용 보기</button>
+      </div>
     </div>
     <div class="consent-err" id="consentErr"></div>
 
@@ -2759,6 +2780,16 @@
     if (callNoti) callNoti.style.display = isCard ? '' : 'none';
     updateSpeedUI();
     markPayBtnState(calc().grandTotal);
+    updatePaySafetyNote(calc().grandTotal);
+  }
+
+  // 5만 원 이상 주문 + 선입금 수단(카카오페이·토스뱅크·직접 계좌이체)일 때만 '만나서 카드결제' 이용을 부드럽게 권한다(주문은 막지 않음)
+  function updatePaySafetyNote(amt) {
+    var el = document.getElementById('paySafetyNote');
+    if (!el) return;
+    var min = (BIZ && BIZ.escrowMin) ? BIZ.escrowMin : 50000;
+    var isPrepaid = (payMethod !== PAY_CARD);   // 기본값(계좌이체 선입금) 포함
+    el.style.display = (isPrepaid && Number(amt || 0) >= Number(min)) ? 'block' : 'none';
   }
 
   function showOrderErr(msg) {
@@ -2792,7 +2823,10 @@
     if (payMethod !== PAY_CARD && cashReceipt === 'Y' && getReceiptNo().replace(/[^0-9]/g, '').length < 8) {
       return { ok: false, focus: 'receiptNoInput', msg: '현금영수증 번호(개인: 전화번호 / 사업자: 사업자번호)를 입력해 주세요.' };
     }
-    if (!isConsented()) return { ok: false, focus: 'consentChk', msg: CONSENT_MSG, consent: true };
+    if (!isConsented()) {
+      var missingC = missingConsents();
+      return { ok: false, focus: consentItem(missingC[0]).chk, msg: consentMsgFor(missingC), consent: true };
+    }
     return { ok: true };
   }
 
@@ -2987,8 +3021,16 @@
     addr: '경기도 안성시 안성맞춤대로 1099, 1층',
     tel: '010-5178-3691',
     email: 'xyz8686@naver.com',
-    host: 'GitHub, Inc.'
+    host: 'GitHub, Inc.',
+    // 구매안전서비스(에스크로) 안내 — 확인증 번호가 나오면 escrowNotice 값만 바꾸면
+    // 하단 사업자 정보·이용약관·주문서 안내에 함께 반영된다.
+    escrowNotice: '5만 원 미만 소액 선입금 · 5만 원 이상 만나서 카드결제 권장',
+    escrowMin: 50000
   };
+  (function () {
+    var el = document.getElementById('legalEscrow');
+    if (el) el.textContent = BIZ.escrowNotice;
+  })();
 
   function payAccountText() { return '토스뱅크 ' + PAY_ACCOUNT + ' (예금주 ' + PAY_HOLDER + ')'; }
 
@@ -3018,6 +3060,7 @@
           '<li>판매자가 기재하신 전화번호로 주문 확인 전화를 드립니다. 전화를 받지 않으시면 주문이 접수되지 않을 수 있습니다.</li>',
           '<li><b>결제 방법</b>은 카카오페이 · 토스뱅크 · 직접 계좌이체 · 만나서 카드결제 중에서 고르실 수 있습니다. 카카오페이·토스뱅크·직접 계좌이체는 ' + payAccountText() + ' 로 보내주시면 <b>입금 확인 후</b> 상품을 준비해 배달하며, 만나서 카드결제는 배달 기사님이 도착했을 때 카드로 결제하시면 됩니다(현금 결제는 하지 않습니다).</li>',
           '<li>입금자명이 주문자 성함과 다르면 입금 확인이 늦어질 수 있습니다(만나서 카드결제는 해당 없음).</li>',
+          '<li>「전자상거래 등에서의 소비자보호에 관한 법률」의 구매안전서비스 기준에 따라, 계좌이체 선입금은 구매안전서비스(에스크로) 미적용이므로 <b>1회 5만 원 이상 주문 시 만나서 카드결제 이용을 권장</b>합니다. (' + BIZ.escrowNotice + ')</li>',
           '</ol>',
           '<h3>제5조 (배달료·배달 지역)</h3>',
           '<p>' + feeTermsText() + '</p>',
@@ -3032,7 +3075,7 @@
           '<p>판매자와 고객 사이의 분쟁은 「전자상거래 등에서의 소비자보호에 관한 법률」과 「민사소송법」에 따른 관할 법원에서 처리합니다.</p>',
           '<h3>제10조 (약관의 변경)</h3>',
           '<p>약관을 바꿀 때에는 사이트에 게시하며, 게시한 날부터 적용됩니다.</p>',
-          '<p><b>시행일: 2026년 12월 17일</b></p>'
+          '<p><b>시행일: 2026년 12월 18일</b></p>'
         ].join('');
       }
     },
@@ -3100,11 +3143,11 @@
         ].join('');
       }
     },
-    consent: {
-      title: '개인정보 수집·이용 및 제3자 제공 동의',
+    consentUse: {
+      title: '개인정보 수집·이용 동의',
       body: function () {
         return [
-          '<p>주문 접수와 배달을 위해 아래와 같이 개인정보를 수집·이용하고, 배달대행업체(바로고)에 전달합니다. 내용을 확인하신 뒤 동의해 주세요.</p>',
+          '<p>주문 접수와 배달을 위해 아래와 같이 고객님의 개인정보를 수집·이용합니다. 내용을 확인하신 뒤 동의해 주세요.</p>',
           '<h3>1. 수집·이용하는 개인정보</h3>',
           '<ul><li>전화번호, 배달 주소·상세주소, 요청사항</li><li>입금자명(입금 확인용)</li><li>현금영수증 발급번호(신청한 경우)</li></ul>',
           '<h3>2. 수집·이용 목적</h3>',
@@ -3112,15 +3155,25 @@
           '<h3>3. 보유·이용 기간</h3>',
           '<ul><li>계약·대금결제·재화공급 기록: <b>5년</b></li><li>소비자 불만·분쟁처리 기록: <b>3년</b></li></ul>',
           '<p>그 밖의 목적이 달성되면 지체 없이 파기합니다.</p>',
-          '<h3>4. 제3자 제공 (배달대행)</h3>',
+          '<h3>4. 동의를 거부할 권리</h3>',
+          '<p>동의를 거부하실 수 있습니다. 다만 위 항목은 주문·배달에 반드시 필요한 정보이므로 <b>동의하지 않으시면 주문과 배달이 불가능</b>합니다.</p>',
+          '<button type="button" class="pol-more" onclick="openPolicy(\'privacy\')">개인정보처리방침 전문 보기</button>'
+        ].join('');
+      }
+    },
+    consentThird: {
+      title: '개인정보 제3자 제공 동의 (배달대행 바로고)',
+      body: function () {
+        return [
+          '<p>주문하신 상품의 배달을 위해 아래와 같이 고객님의 개인정보를 배달대행업체에 제공합니다. 내용을 확인하신 뒤 동의해 주세요.</p>',
           '<table class="pol-tbl">',
           '<tr><th>제공받는 자</th><td>바로고(배달대행업체)</td></tr>',
           '<tr><th>제공 항목</th><td>전화번호, 배달 주소·상세주소</td></tr>',
           '<tr><th>제공 목적</th><td>배달 기사 배정 및 배달 업무 수행</td></tr>',
-          '<tr><th>보유 기간</th><td>배달 완료 후 지체 없이 파기</td></tr>',
+          '<tr><th>보유·이용 기간</th><td>배달 완료 후 지체 없이 파기</td></tr>',
           '</table>',
-          '<h3>5. 동의를 거부할 권리</h3>',
-          '<p>동의를 거부하실 수 있습니다. 다만 위 항목은 주문·배달에 반드시 필요한 정보이므로 <b>동의하지 않으시면 주문과 배달이 불가능</b>합니다.</p>',
+          '<h3>동의를 거부할 권리</h3>',
+          '<p>동의를 거부하실 수 있습니다. 다만 위 정보는 배달에 반드시 필요한 정보이므로 <b>동의하지 않으시면 주문과 배달이 불가능</b>합니다.</p>',
           '<button type="button" class="pol-more" onclick="openPolicy(\'privacy\')">개인정보처리방침 전문 보기</button>'
         ].join('');
       }
@@ -3144,23 +3197,53 @@
   }
 
   // ───────── 주문서 개인정보 동의 (결제 단계 · 주문하기 바로 위) ─────────
-  var CONSENT_MSG = '[필수] 개인정보 동의에 체크해 주세요.';
+  // 개인정보 동의 2개 항목 — ① 수집·이용(consentUseChk) ② 배달대행(바로고) 제3자 제공(consentThirdChk)
+  var CONSENTS = [
+    { key: 'use',   box: 'consentUseBox',   chk: 'consentUseChk',   msg: '[필수] 개인정보 수집·이용에 동의해 주세요.' },
+    { key: 'third', box: 'consentThirdBox', chk: 'consentThirdChk', msg: '[필수] 배달대행(바로고) 개인정보 제3자 제공에 동의해 주세요.' }
+  ];
+  var CONSENT_MSG_ALL = '[필수] 개인정보 동의 2개 항목에 모두 체크해 주세요.';
 
-  function isConsented() {
-    var el = document.getElementById('consentChk');
+  function consentItem(key) {
+    for (var i = 0; i < CONSENTS.length; i++) if (CONSENTS[i].key === key) return CONSENTS[i];
+    return CONSENTS[0];
+  }
+  function isConsentChecked(key) {
+    var el = document.getElementById(consentItem(key).chk);
     return !!(el && el.checked);
+  }
+  // 두 항목 모두 체크해야 주문 접수 가능
+  function isConsented() { return isConsentChecked('use') && isConsentChecked('third'); }
+  function missingConsents() {
+    var out = [];
+    for (var i = 0; i < CONSENTS.length; i++) if (!isConsentChecked(CONSENTS[i].key)) out.push(CONSENTS[i].key);
+    return out;
+  }
+  function consentMsgFor(missing) {
+    if (missing.length === 2) return CONSENT_MSG_ALL;
+    return consentItem(missing[0]).msg;
   }
 
   function markConsentState() {
-    var box = document.getElementById('consentBox');
-    var el = document.getElementById('consentChk');
-    if (!box || !el) return;
-    box.className = 'consent' + (el.checked ? ' on' : '');
+    for (var i = 0; i < CONSENTS.length; i++) {
+      var it = CONSENTS[i];
+      var box = document.getElementById(it.box);
+      var chk = document.getElementById(it.chk);
+      if (!box || !chk) continue;
+      var cls = 'consent' + (chk.checked ? ' on' : '');
+      if (!chk.checked && box.className.indexOf('need') !== -1) cls += ' need';
+      box.className = cls;
+    }
   }
 
   function onConsentChange() {
     markConsentState();
     if (isConsented()) clearConsentErr();
+    else {
+      // 하나만 체크한 상태라면 미체크 항목에 대한 안내가 이미 떠 있을 때 그 문구를 남은 항목으로 바꾼다
+      var err = document.getElementById('consentErr');
+      if (err && err.className.indexOf('show') !== -1) flagConsentNeed(consentMsgFor(missingConsents()));
+    }
   }
 
   function clearConsentErr() {
@@ -3170,21 +3253,29 @@
     el.className = 'consent-err';
   }
 
-  // 동의 없이 주문하기를 눌렀을 때: 빨간 테두리 + 살짝 홈들기 + 체크박스 바로 밑에 안내
+  // 동의 없이 주문하기를 눌렀을 때: 미체크 항목만 빨간 테두리 + 살짝 흔들기 + 체크박스 바로 밑에 안내
   function flagConsentNeed(msg) {
-    var box = document.getElementById('consentBox');
-    if (box) {
+    var missing = missingConsents();
+    for (var i = 0; i < CONSENTS.length; i++) {
+      var it = CONSENTS[i];
+      var box = document.getElementById(it.box);
+      var chk = document.getElementById(it.chk);
+      if (!box || !chk) continue;
+      if (chk.checked) { box.className = 'consent on'; continue; }
       box.className = 'consent need shake';
-      setTimeout(function () {
-        if (box.className.indexOf('need') !== -1) box.className = 'consent need';
-      }, 320);
+      (function (b) {
+        setTimeout(function () {
+          if (b.className.indexOf('need') !== -1) b.className = 'consent need';
+        }, 320);
+      })(box);
     }
+    var text = msg || consentMsgFor(missing);
     var el = document.getElementById('consentErr');
     if (el) {
-      el.textContent = msg || CONSENT_MSG;
+      el.textContent = text;
       el.className = 'consent-err show';
     } else {
-      showOrderErr(msg || CONSENT_MSG);
+      showOrderErr(text);
     }
   }
 
