@@ -34,7 +34,7 @@
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
     -webkit-font-smoothing: antialiased;
     -webkit-text-size-adjust: 100%;
     letter-spacing: -0.2px;
@@ -59,7 +59,7 @@
   /* 스크롤이 시작되면 헤더 아래로 살짝 그림자 — 내용이 붙어 보이지 않게 */
   .hd.scrolled { box-shadow: 0 6px 18px rgba(17,24,39,.06); border-bottom-color: #e6e9ee; }
   .hd-in { padding: 11px 14px 9px; }
-  .hd-top { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; flex-wrap: nowrap; }
+  .hd-top { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; flex-wrap: nowrap; min-height: 32px; }
   .logo {
     font-size: 17px; font-weight: 900; letter-spacing: -0.6px; color: var(--text);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -101,9 +101,17 @@
     border-radius: 50%; font-size: 11px; font-weight: 900; cursor: pointer; display: none;
     line-height: 1;
   }
+  /* 배너 아래에 내려온 카테고리 칩 바 — 스크롤 시 상단 헤더(.hd) 바로 밑에 붙는다(top은 --hd-h로 헤더 높이에 맞춤) */
+  .chips-bar {
+    position: sticky; top: var(--hd-h, 102px); z-index: 35;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
   .chips-row {
     display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-    padding: 0 14px 10px; scroll-behavior: smooth;
+    padding: 9px 14px; scroll-behavior: smooth;
+    max-width: 1080px; margin: 0 auto;
   }
   .chips-row::-webkit-scrollbar { display: none; }
   .chip {
@@ -245,7 +253,8 @@
     .cart-hint { display: none; }
     .cart-amt { font-size: 18px; }
     .btn-order { padding: 12px 16px; font-size: 14px; }
-    .cartbar { padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); }
+    .cart-in { padding: 8px 14px 9px; }
+    .ship-slim { padding: 6px 14px 7px; }
   }
   @media (min-width: 700px) {
     .hsl-in { padding: 24px 62px 28px; gap: 26px; }
@@ -270,17 +279,18 @@
   /* 03:00~08:00 예약접수 안내(마감 아님) */
   .closed.rz .closed-in { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
   .closed.rz .closed-in span { color: #4338ca; }
-  .ship { padding: 10px 12px 0; }
-  .ship-in {
-    background: #fff; border: 1px solid var(--line); border-radius: 16px;
-    padding: 12px 14px 13px; box-shadow: var(--sh-sm);
+  /* 무료배달 게이지 — 하단 주문 바(cartbar) 위에 딱 붙은 슬림 스트립 */
+  .ship-slim {
+    padding: 7px 14px 7px;
+    background: #f3fbf6;
+    border-bottom: 1px solid #e2f0e8;
   }
-  .ship-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; margin-bottom: 8px; color: var(--text); gap: 8px; }
+  .ship-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; margin-bottom: 4px; color: var(--text); gap: 8px; line-height: 1.3; }
   .ship-top span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ship-top.ok { color: var(--brand-d); }
-  .ship-top .pct { color: var(--cta); font-weight: 900; font-size: 12px; flex-shrink: 0; }
+  .ship-top .pct { color: var(--cta); font-weight: 900; font-size: 10.5px; flex-shrink: 0; }
   .ship-top.ok .pct { color: var(--brand); }
-  .track { height: 8px; background: #eff1f4; border-radius: 999px; overflow: hidden; }
+  .track { height: 5px; background: #e6ebe8; border-radius: 999px; overflow: hidden; }
   .fill { height: 100%; width: 0; background: linear-gradient(90deg, #86efac, #22c55e); border-radius: 999px; transition: width .35s cubic-bezier(.4,0,.2,1), background .25s ease; }
   .fill.ok { background: linear-gradient(90deg, #34d399, var(--brand)); }
 
@@ -440,7 +450,8 @@
     border: 1px solid var(--line);
     border-radius: 18px;
     box-shadow: 0 6px 20px rgba(17,24,39,.14);
-    padding: 9px 12px;
+    padding: 0;
+    overflow: hidden;                 /* 무료배달 게이지 + 주문 줄을 한 카드로 딱 붙인다 */
     transition: opacity .2s ease, transform .24s cubic-bezier(.22,.9,.24,1);
   }
   /* 푸터 인라인 주문 카드가 보이면 하단 바를 살짝 내리며 감춘다 */
@@ -460,9 +471,10 @@
   .foot-cta .btn-order { flex-shrink: 0; }
   .foot-cta-h { font-size: 11px; font-weight: 800; color: var(--cta); margin-top: 7px; padding: 0 4px; }
   .foot-cta-h.ok { color: var(--brand); }
-  .cart-in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .cart-in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 8px 12px 9px; }
   /* Google Sites 임베드: iframe이 화면보다 길어 고정 바가 잘리고 왼쪽 아래 ⓘ 버튼과 겹친다 → 바를 위로 띄우고 왼쪽을 비운다 */
   body.in-embed .cartbar { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); left: 42px; }
+  body.in-embed { padding-bottom: calc(198px + env(safe-area-inset-bottom, 0px)); }
   /* 주문서·상세 시트의 맨 아래 버튼도 사이트 ⓘ 버튼에 가리지 않게 바닥을 띄운다 */
   body.in-embed .modal { padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
   body.in-embed .sheet-ft { padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
@@ -1146,7 +1158,6 @@
         <button class="clr" id="qClr" onclick="clearSearch()" aria-label="검색어 지우기">✕</button>
       </div>
     </div>
-    <div class="chips-row" id="chips"></div>
   </header>
 
   <section class="hero">
@@ -1200,6 +1211,11 @@
     </div>
   </section>
 
+  <!-- 카테고리 칩 바 — 배너 아래로 이동, 스크롤 시 상단 헤더 바로 밑에 sticky로 붙는다 -->
+  <div class="chips-bar" id="chipsBar">
+    <div class="chips-row" id="chips"></div>
+  </div>
+
   <!-- 🔁 지난 주문 1초 다시 담기 (마지막 주문이 있고 판매 가능한 상품이 있을 때만 보인다) -->
   <div class="reorder" id="reorderBar" hidden>
     <button type="button" class="reorder-btn" id="reorderBtn" onclick="reorderLast()">
@@ -1212,16 +1228,6 @@
   <div class="closed rz" id="closedBar" style="display:none;">
     <div class="closed-in">🌙 지금 주문하시면 08:00부터 순차적으로 배송됩니다<br /><span>03:00~08:00에는 단시간 배송을 선택할 수 없습니다 (일반 배송·익일 배송만 가능)</span></div>
   </div>
-
-  <section class="ship">
-    <div class="ship-in">
-      <div class="ship-top" id="shipTop">
-        <span id="shipMsg">3만원 이상 담으면 무료배달</span>
-        <span class="pct" id="shipPct">0%</span>
-      </div>
-      <div class="track"><div class="fill" id="shipFill"></div></div>
-    </div>
-  </section>
 
   <!-- 🔥 오늘의 초특가 (관리자 설정 할인율 이상 상품만 자동 모음 — 없으면 숨김) -->
   <section class="special" id="specialSec" hidden>
@@ -1297,6 +1303,14 @@
 </div>
 
 <div class="cartbar" id="cartBar" onclick="onCartBarClick(event)">
+  <!-- 무료배달 게이지 — 주문서 확인하기 바 위에 한 몸으로 붙어 있다 -->
+  <div class="ship-slim" id="shipBox">
+    <div class="ship-top" id="shipTop">
+      <span id="shipMsg">3만원 이상 담으면 무료배달</span>
+      <span class="pct" id="shipPct">0%</span>
+    </div>
+    <div class="track"><div class="fill" id="shipFill"></div></div>
+  </div>
   <div class="cart-in">
     <div class="cart-l">
       <div class="cart-cnt" id="cartCnt">담은 상품 0개</div>
@@ -4120,6 +4134,22 @@
     } catch (e) {}
   }
 
+  // 배너 아래 고정된 카테고리 칩 바가 헤더(.hd) 바로 밑에 붙도록 헤더 높이를 CSS 변수(--hd-h)에 반영
+  function syncHdHeight() {
+    var hd = document.querySelector('.hd');
+    if (!hd) return;
+    var h = Math.round(hd.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--hd-h', h + 'px');
+  }
+  function watchHdHeight() {
+    syncHdHeight();
+    window.addEventListener('resize', syncHdHeight);
+    window.addEventListener('load', syncHdHeight);
+    if ('ResizeObserver' in window) {
+      try { new ResizeObserver(syncHdHeight).observe(document.querySelector('.hd')); } catch (e) {}
+    }
+  }
+
   // 스크롤이 시작되면 헤더에 살짝 그림자를 준다(스크롤 이벤트마다 바로 쓰지 않고 프레임에 한 번만)
   function watchHeader() {
     var hd = document.querySelector('.hd');
@@ -4331,6 +4361,7 @@
     heroRestart();
     watchFootCta();
     watchHeader();
+    watchHdHeight();
     if (INIT && INIT.items && INIT.items.length) {
       // 구글 사이트(INIT_DATA) 경로 — 상품이 HTML에 이미 심겨 있어 바로 그린다.
       productsReady = true;
