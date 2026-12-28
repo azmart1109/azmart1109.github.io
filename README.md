@@ -11,6 +11,7 @@
 
 - `index.html` — 손님용 주문 페이지 (상품 목록·주문서·배달료 계산·결제수단 4종·약관)
 - `assets/hero1.webp`, `hero2.webp`, `hero3.webp` — 상단 배너 사진 3장
+- `assets/hero-map.webp` — 1번 배너(찾아오시는 길) 약도 이미지 (v45부터 hero1 대신 사용)
 
 ## 손님 정보 자동저장
 

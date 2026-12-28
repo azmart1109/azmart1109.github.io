@@ -94,32 +94,38 @@
     animation: neonAmbient 2.8s ease-in-out infinite;
   }
   .neon-line { position: relative; z-index: 1; word-break: keep-all; overflow-wrap: normal; }
+  /* v45: 네온 간판 문구 자체가 켜졌다 꺼지는 점멸 — ON은 선명한 글자 + 근거리 글로우(6px·14px), DIM은 opacity 0.35~0.55 + text-shadow 없음 */
   .neon-top {
     font-size: 14px; font-weight: 800; line-height: 1.4; letter-spacing: .02em;
     color: #7dffb2;
-    text-shadow: 0 0 1px rgba(125,255,178,.55), 0 0 6px rgba(57,255,136,.30);
+    text-shadow: 0 0 6px rgba(125,255,178,.90), 0 0 14px rgba(57,255,136,.55);
+    animation: neonTextMint 2.0s linear infinite;
   }
   .neon-main {
     margin: 4px 0 8px;
     font-size: 23px; font-weight: 900; line-height: 1.35; letter-spacing: .02em;
     color: #fff5a8;
-    text-shadow: 0 0 1px rgba(255,245,168,.60), 0 0 7px rgba(255,225,90,.34);
-    animation: neonFlickerA 3.6s linear infinite;
+    text-shadow: 0 0 6px rgba(255,245,168,.95), 0 0 14px rgba(255,225,90,.62);
   }
+  /* 2줄 본문·!!는 따로 점멸 — 본문이 꺼져도 !!는 자기 박자로 번쩍이게 각각의 span에 애니메이션 */
+  .neon-main .nw { animation: neonTextGold 2.0s linear infinite; }
   .neon-main .nc {
     color: #7ef7ff;
-    text-shadow: 0 0 1px rgba(126,247,255,.60), 0 0 7px rgba(78,242,255,.38);
+    text-shadow: 0 0 6px rgba(126,247,255,.95), 0 0 14px rgba(78,242,255,.68);
+    animation: neonTextCyan 1.0s linear infinite;
   }
   .neon-sub {
     padding-top: 9px;
     border-top: 1px solid rgba(125,255,178,.22);
     font-size: 14px; font-weight: 800; line-height: 1.4; letter-spacing: .02em;
     color: #f1fff7;
-    text-shadow: 0 0 1px rgba(241,255,247,.45), 0 0 6px rgba(125,255,178,.22);
+    text-shadow: 0 0 6px rgba(241,255,247,.85), 0 0 14px rgba(125,255,178,.50);
   }
+  .neon-sub .ns1 { animation: neonTextSubA 2.4s linear infinite; }
   .neon-sub .ng {
     color: #8dffbe;
-    text-shadow: 0 0 1px rgba(141,255,190,.55), 0 0 6px rgba(57,255,136,.26);
+    text-shadow: 0 0 6px rgba(141,255,190,.90), 0 0 14px rgba(57,255,136,.55);
+    animation: neonTextSubB 2.4s linear infinite;
   }
   @keyframes neonBoard {
     0%, 100% { border-color: rgba(57,255,136,.50); box-shadow: 0 0 0 1px rgba(57,255,136,.10) inset, 0 0 12px rgba(57,255,136,.34), 0 0 30px rgba(57,255,136,.18), 0 4px 14px rgba(0,0,0,.28); }
@@ -133,13 +139,45 @@
     50% { opacity: .78; }
     70% { opacity: 1; }
   }
-  /* 메인 줄만 순간적으로 살짝 깜빡 — 글자는 항상 또렷(opacity 0.94~1.0)하게 유지 */
-  @keyframes neonFlickerA {
-    0%, 16%, 20%, 23%, 52%, 56%, 100% { opacity: 1; }
-    18% { opacity: .95; }
-    22% { opacity: .97; }
-    54% { opacity: .94; }
-    55% { opacity: .98; }
+  /* v45 문구 점멸 — 1·2·3줄이 서로 다른 박자로 켜졌다 꺼진다 */
+  @keyframes neonTextMint {
+    0%, 34% { opacity: 1; text-shadow: 0 0 6px rgba(125,255,178,.90), 0 0 14px rgba(57,255,136,.55); }
+    38%, 54% { opacity: .42; text-shadow: none; }
+    58%, 86% { opacity: 1; text-shadow: 0 0 6px rgba(125,255,178,.90), 0 0 14px rgba(57,255,136,.55); }
+    90%, 98% { opacity: .42; text-shadow: none; }
+    100% { opacity: 1; text-shadow: 0 0 6px rgba(125,255,178,.90), 0 0 14px rgba(57,255,136,.55); }
+  }
+  /* 메인 골드 줄 — 100% ON → 0.40 DIM → 100% ON → 0.52 DIM → 100% ON 2연타 톡톡 */
+  @keyframes neonTextGold {
+    0%, 28% { opacity: 1; text-shadow: 0 0 6px rgba(255,245,168,.95), 0 0 14px rgba(255,225,90,.62); }
+    32%, 44% { opacity: .40; text-shadow: none; }
+    48%, 66% { opacity: 1; text-shadow: 0 0 6px rgba(255,245,168,.95), 0 0 14px rgba(255,225,90,.62); }
+    70%, 82% { opacity: .52; text-shadow: none; }
+    86%, 100% { opacity: 1; text-shadow: 0 0 6px rgba(255,245,168,.95), 0 0 14px rgba(255,225,90,.62); }
+  }
+  /* !! 시안 — 본문과 독립적으로 더 빠르게 톡톡 */
+  @keyframes neonTextCyan {
+    0%, 16% { opacity: 1; text-shadow: 0 0 6px rgba(126,247,255,.95), 0 0 14px rgba(78,242,255,.68); }
+    20%, 34% { opacity: .38; text-shadow: none; }
+    38%, 52% { opacity: 1; text-shadow: 0 0 6px rgba(126,247,255,.95), 0 0 14px rgba(78,242,255,.68); }
+    56%, 70% { opacity: .45; text-shadow: none; }
+    74%, 86% { opacity: 1; text-shadow: 0 0 6px rgba(126,247,255,.95), 0 0 14px rgba(78,242,255,.68); }
+    90%, 98% { opacity: .35; text-shadow: none; }
+    100% { opacity: 1; text-shadow: 0 0 6px rgba(126,247,255,.95), 0 0 14px rgba(78,242,255,.68); }
+  }
+  /* 3줄 앞·뒤 교차 호흡 점멸 */
+  @keyframes neonTextSubA {
+    0%, 22% { opacity: 1; text-shadow: 0 0 6px rgba(241,255,247,.85), 0 0 14px rgba(125,255,178,.50); }
+    30%, 52% { opacity: .46; text-shadow: none; }
+    60%, 82% { opacity: 1; text-shadow: 0 0 6px rgba(241,255,247,.85), 0 0 14px rgba(125,255,178,.50); }
+    90%, 96% { opacity: .46; text-shadow: none; }
+    100% { opacity: 1; text-shadow: 0 0 6px rgba(241,255,247,.85), 0 0 14px rgba(125,255,178,.50); }
+  }
+  @keyframes neonTextSubB {
+    0%, 22% { opacity: .46; text-shadow: none; }
+    30%, 52% { opacity: 1; text-shadow: 0 0 6px rgba(141,255,190,.90), 0 0 14px rgba(57,255,136,.55); }
+    60%, 82% { opacity: .46; text-shadow: none; }
+    90%, 100% { opacity: 1; text-shadow: 0 0 6px rgba(141,255,190,.90), 0 0 14px rgba(57,255,136,.55); }
   }
   @media (max-width: 350px) {
     .hd-top { padding: 17px 10px 18px; }
@@ -205,17 +243,21 @@
     box-shadow: var(--sh-md);
     touch-action: pan-y;
     contain: paint;
+    /* v45: 모든 슬라이드를 같은 그리드 칸에 겹쳐 둔다 — 가장 큰 1번 약도 배너 높이로 컨테이너가 고정되어
+       자동 전환 때마다 아래 상품 목록이 점프하지 않고, 2·3번은 그 안에 세로 가운데 정렬된다 */
+    display: grid; grid-template-columns: minmax(0, 1fr);
   }
   .hslide {
-    position: absolute; inset: 0; opacity: 0; visibility: hidden;
+    grid-area: 1 / 1; position: relative;
+    opacity: 0; visibility: hidden;
     transform: translate3d(16px, 0, 0);
     transition: opacity .5s cubic-bezier(.22,.9,.24,1), transform .5s cubic-bezier(.22,.9,.24,1), visibility .5s;
     display: flex; align-items: center;
   }
-  .hslide.on { position: relative; opacity: 1; visibility: visible; transform: none; }
+  .hslide.on { opacity: 1; visibility: visible; transform: none; }
   /* 손가락으로 끄는 동안에는 손가락을 따라오게(transition 없이) */
   .hero-vp.drag .hslide.on { transition: none; }
-  .hslide.t1 { background: linear-gradient(118deg, #eff0fb 0%, #e8eaf9 52%, #f2f3fd 100%); }
+  .hslide.t1 { background: linear-gradient(150deg, #f4fbf7 0%, #e7f5ed 100%); box-shadow: inset 0 0 0 1.5px rgba(21,128,61,.16); }
   .hslide.t2 { background: linear-gradient(118deg, #edfdf6 0%, #e2f9ef 52%, #eafaf3 100%); }
   .hslide.t3 { background: linear-gradient(118deg, #1e2246 0%, #232a52 55%, #1a1e3c 100%); }
   /* ── 초특가 세일 배너 (관리자 세일가가 있으면 맨 앞에 동적으로 생긴다) — 블록은 브랜드 딥그린, 할인율·배지에만 웜 톤 유지 ── */
@@ -306,6 +348,33 @@
   .hero-vp.dark .hdot { background: rgba(255,255,255,.34); }
   .hero-vp.dark .hdot.on { background: #ffd166; }
   .hero-vp.dark .hnav { background: rgba(255,255,255,.86); color: #1e2246; }
+  /* ── v45 1번 배너: 명함 약도「24시간 무인매장 · 찾아오시는 길」 ── */
+  .hm-in { width: 100%; padding: 9px 10px 18px; display: flex; flex-direction: column; align-items: stretch; }
+  .hm-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .hm-badge {
+    flex-shrink: 0; margin: 0; background: #fff; color: var(--brand-d);
+    border: 1px solid rgba(21,128,61,.26); font-size: 9.5px; font-weight: 900;
+    letter-spacing: -0.3px; padding: 3px 8px; border-radius: 999px; line-height: 1.25;
+    box-shadow: 0 1px 3px rgba(21,128,61,.10);
+  }
+  .hm-title { margin: 0; font-size: 19px; line-height: 1.15; letter-spacing: -0.9px; color: #0d3b2e; font-weight: 900; white-space: nowrap; }
+  .hm-loc { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 0; margin: 3px 0 0; }
+  .hm-l1 { font-size: 15px; font-weight: 900; color: #1f2937; letter-spacing: -0.5px; line-height: 1.3; white-space: nowrap; }
+  .hm-l2 { font-size: 16px; font-weight: 900; color: var(--brand); letter-spacing: -0.5px; line-height: 1.3; white-space: nowrap; }
+  .hm-addr { margin: 2px 0 6px; font-size: 10.5px; font-weight: 700; color: #5b6b63; letter-spacing: -0.2px; line-height: 1.3; }
+  .hm-map {
+    position: relative; display: block; aspect-ratio: 852 / 410;
+    border-radius: 12px; overflow: hidden; background: #e8f0ea;
+    border: 1px solid rgba(21,128,61,.20); box-shadow: 0 3px 10px rgba(21,128,61,.10);
+  }
+  .hm-map img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+  .hm-open {
+    position: absolute; top: 5px; right: 5px; z-index: 2;
+    display: inline-flex; align-items: center; background: rgba(255,255,255,.94); color: var(--brand-d);
+    font-size: 9.5px; font-weight: 900; padding: 3px 7px; border-radius: 999px;
+    border: 1px solid rgba(21,128,61,.22); text-decoration: none; line-height: 1.15;
+    box-shadow: 0 2px 5px rgba(17,24,39,.12);
+  }
   /* 모바일 기준 통일 — 히어로·그리드·시트의 데스크톱 확대 규칙을 제거했다 */
 
   /* ── 주문 마감 안내 / 무료배달 게이지 ── */
@@ -1179,8 +1248,8 @@
     <div class="hd-in">
       <div class="hd-top" role="group" aria-label="신선계란 알짜상회 간판">
         <div class="neon-line neon-top">메가혼밥에서 운영하는</div>
-        <div class="neon-line neon-main">신선계란 알짜상회 <span class="nc">!!</span></div>
-        <div class="neon-line neon-sub">유통업자와 대판 싸우고 <span class="ng">직접 도매합니다</span></div>
+        <div class="neon-line neon-main"><span class="nw">신선계란 알짜상회</span> <span class="nc">!!</span></div>
+        <div class="neon-line neon-sub"><span class="ns1">유통업자와 대판 싸우고</span> <span class="ng">직접 도매합니다</span></div>
       </div>
       <div class="search">
         <span class="ico">🔍</span>
@@ -1192,16 +1261,17 @@
 
   <section class="hero">
     <div class="hero-vp" id="heroVp">
-      <div class="hslide t1 on" data-slide="0">
-        <div class="hsl-in">
-          <div class="hsl-txt">
-            <span class="hsl-badge">식자재마트</span>
-            <h1>장보기 귀찮은 날,<br /><em>바로 필요할 때</em></h1>
-            <h2>문 앞까지 대신 배송 !</h2>
-            <p id="heroFeeLine1">3만원 이상 반경 1.5km 무료배달 · 배달 08:00~새벽 03:00</p>
+      <div class="hslide t1 on hm" data-slide="0">
+        <div class="hm-in">
+          <div class="hm-head">
+            <span class="hsl-badge hm-badge">📍 찾아오시는 길</span>
+            <h1 class="hm-title">24시간 무인매장 !</h1>
           </div>
-          <div class="hsl-fig" data-fig="0">
-            <img class="himg on" src="assets/hero1.webp" alt="문 앞까지 신선식품 배송" decoding="async" fetchpriority="high" />
+          <p class="hm-loc"><span class="hm-l1">금산로타리 복권방 우측 !</span><span class="hm-l2">신선계란 알짜상회!</span></p>
+          <p class="hm-addr">경기 안성시 안성맞춤대로 1099 (금산동 47-1)</p>
+          <div class="hm-map">
+            <img src="assets/hero-map.webp" width="852" height="502" alt="금산로타리 복권방 우측 신선계란 알짜상회 약도" decoding="async" fetchpriority="high" />
+            <a class="hm-open" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%20%EC%95%88%EC%84%B1%EC%8B%9C%20%EC%95%88%EC%84%B1%EB%A7%9E%EC%B6%A4%EB%8C%80%EB%A1%9C%201099" target="_blank" rel="noopener noreferrer" aria-label="네이버 지도에서 신선계란 알짜상회 위치 열기">지도 열기 ↗</a>
           </div>
         </div>
       </div>
