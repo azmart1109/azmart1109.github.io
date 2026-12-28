@@ -853,7 +853,9 @@
   .ent-box { margin-top: 8px; background: #fff7ed; border: 1.5px solid #fb923c; border-radius: 12px; padding: 10px 12px; }
   .ent-warn { display: block; font-size: 13px; font-weight: 900; color: #c2410c; line-height: 1.45; letter-spacing: -0.3px; word-break: keep-all; margin-bottom: 7px; }
   .ent-inp { margin-top: 0 !important; border: 1.5px solid #fdba74 !important; background: #fff !important; font-weight: 700; }
-  .ent-inp::placeholder { color: #b45309; font-weight: 600; }
+  /* v49.1: 공동현관문 암호 칸 placeholder — 진한 주황·굵게 대신 흐릿한 회색(입력한 실제 글씨는 기존 진한 #12161c·700 그대로) */
+  .ent-inp::placeholder { color: #9aa3a0; font-weight: 400; opacity: 1; }
+  .ent-inp::-webkit-input-placeholder { color: #9aa3a0; font-weight: 400; opacity: 1; }
   .fees { background: #f2f8f5; border: 1px solid #d7eae0; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
   .fee { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px; color: #4b5563; font-weight: 600; gap: 10px; }
   .fee:last-child { margin-bottom: 0; }
