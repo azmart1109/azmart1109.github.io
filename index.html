@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#15803d" />
-<title>식자재마트 · 안성맞춤대로 1099</title>
+<title>신선계란 알짜상회 · 메가혼밥 직접 도매</title>
 <!--INIT_DATA-->
 <style>
   :root {
@@ -28,13 +28,13 @@
     --r: 16px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; background: var(--bg); }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 0;
     -webkit-font-smoothing: antialiased;
     -webkit-text-size-adjust: 100%;
     letter-spacing: -0.2px;
@@ -47,7 +47,17 @@
   /* 모바일 탭 지연(300ms) 제거 */
   button, a, input, select, textarea, [onclick], .sp, .pay, .step button { touch-action: manipulation; }
   .inp-ro { cursor: pointer; }
-  .wrap { max-width: 1080px; margin: 0 auto; }
+  /* 모바일 기준 고정 레이아웃 — PC에서 열어도 480px 폰 화면 비율 그대로 중앙 정렬 */
+  .wrap {
+    max-width: 480px; margin: 0 auto; min-height: 100vh;
+    background: var(--bg);
+    box-shadow: 0 0 0 1px rgba(17,24,39,.04), 0 10px 44px rgba(17,24,39,.12);
+    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  }
+  /* PC 바깥 여백은 은은한 중성 배경 — 모바일(≤480px)은 기존 배경 그대로 */
+  @media (min-width: 481px) {
+    html, body { background: #e9efec; }
+  }
 
   /* ── 헤더 ── */
   .hd {
@@ -59,19 +69,69 @@
   /* 스크롤이 시작되면 헤더 아래로 살짝 그림자 — 내용이 붙어 보이지 않게 */
   .hd.scrolled { box-shadow: 0 6px 18px rgba(17,24,39,.06); border-bottom-color: #e6e9ee; }
   .hd-in { padding: 11px 14px 9px; }
-  .hd-top { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; flex-wrap: nowrap; min-height: 32px; }
-  .logo {
-    font-size: 17px; font-weight: 900; letter-spacing: -0.6px; color: var(--text);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  /* ── 최상단 네온사인 간판 (식자재마트 로고·운영배지·배달시간 칸을 대체) ── */
+  .hd-top {
+    position: relative; display: block;
+    margin: 0 0 9px; padding: 12px 10px 11px;
+    border-radius: 14px; text-align: center; overflow: hidden;
+    background:
+      radial-gradient(120% 150% at 50% -10%, rgba(57,255,136,.16) 0%, rgba(7,17,13,0) 58%),
+      linear-gradient(180deg, #0b1812 0%, #07110d 52%, #040a07 100%);
+    border: 1.5px solid rgba(57,255,136,.50);
+    box-shadow:
+      0 0 0 1px rgba(57,255,136,.10) inset,
+      0 0 12px rgba(57,255,136,.34),
+      0 0 30px rgba(57,255,136,.18),
+      0 4px 14px rgba(0,0,0,.28);
+    animation: neonBoard 2.8s ease-in-out infinite;
   }
-  .logo em { color: var(--brand); font-style: normal; }
-  .hd-badge {
-    flex-shrink: 0;
-    background: var(--brand-soft); color: var(--brand-d);
-    font-size: 10.5px; font-weight: 900; padding: 3px 7px; border-radius: 999px;
-    letter-spacing: -0.3px;
+  .hd-top::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+      radial-gradient(60% 80% at 12% 0%, rgba(255,233,85,.10), transparent 60%),
+      radial-gradient(60% 80% at 88% 100%, rgba(78,242,255,.10), transparent 60%);
   }
-  .hd-right { margin-left: auto; font-size: 11px; color: var(--sub); font-weight: 800; white-space: nowrap; }
+  .neon-main, .neon-sub { position: relative; z-index: 1; font-weight: 900; word-break: keep-all; overflow-wrap: normal; }
+  .neon-main { font-size: 16px; line-height: 1.32; letter-spacing: -.5px; color: #f2fff8; animation: neonFlickerA 3.4s linear infinite; }
+  .neon-sub { margin-top: 4px; font-size: 13px; line-height: 1.3; letter-spacing: -.4px; color: #fffbe0; animation: neonFlickerB 4.2s linear infinite; }
+  .neon-main .ng, .neon-sub .ng {
+    color: #6dffa6;
+    text-shadow: 0 0 3px #39ff88, 0 0 8px rgba(57,255,136,.95), 0 0 18px rgba(57,255,136,.75), 0 0 36px rgba(57,255,136,.5), 0 0 64px rgba(57,255,136,.32);
+  }
+  .neon-main .ny, .neon-sub .ny {
+    color: #fff3a1;
+    text-shadow: 0 0 3px #ffe955, 0 0 8px rgba(255,233,85,.95), 0 0 18px rgba(255,233,85,.72), 0 0 36px rgba(255,233,85,.45), 0 0 60px rgba(255,220,60,.28);
+  }
+  .neon-main .nc, .neon-sub .nc {
+    color: #9df8ff;
+    text-shadow: 0 0 3px #4ef2ff, 0 0 8px rgba(78,242,255,.95), 0 0 18px rgba(78,242,255,.72), 0 0 34px rgba(78,242,255,.45);
+  }
+  @keyframes neonBoard {
+    0%, 100% { border-color: rgba(57,255,136,.50); box-shadow: 0 0 0 1px rgba(57,255,136,.10) inset, 0 0 12px rgba(57,255,136,.34), 0 0 30px rgba(57,255,136,.18), 0 4px 14px rgba(0,0,0,.28); }
+    45% { border-color: rgba(57,255,136,.85); box-shadow: 0 0 0 1px rgba(57,255,136,.20) inset, 0 0 18px rgba(57,255,136,.58), 0 0 46px rgba(57,255,136,.32), 0 4px 14px rgba(0,0,0,.28); }
+    52% { border-color: rgba(57,255,136,.55); box-shadow: 0 0 0 1px rgba(57,255,136,.12) inset, 0 0 12px rgba(57,255,136,.36), 0 0 30px rgba(57,255,136,.20), 0 4px 14px rgba(0,0,0,.28); }
+    72% { border-color: rgba(57,255,136,.90); box-shadow: 0 0 0 1px rgba(57,255,136,.22) inset, 0 0 20px rgba(57,255,136,.62), 0 0 52px rgba(57,255,136,.36), 0 4px 14px rgba(0,0,0,.28); }
+  }
+  @keyframes neonFlickerA {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; filter: brightness(1.06); }
+    20% { opacity: .78; filter: brightness(.86); }
+    24% { opacity: .92; }
+    55% { opacity: .74; filter: brightness(.82); }
+    56% { opacity: .95; }
+    78% { opacity: 1; filter: brightness(1.16); }
+  }
+  @keyframes neonFlickerB {
+    0%, 12%, 16%, 40%, 44%, 70%, 100% { opacity: 1; filter: brightness(1.04); }
+    14% { opacity: .72; filter: brightness(.84); }
+    42% { opacity: .84; }
+    72% { opacity: .8; filter: brightness(.88); }
+    74% { opacity: 1; filter: brightness(1.15); }
+  }
+  @media (max-width: 350px) {
+    .neon-main { font-size: 14.5px; }
+    .neon-sub { font-size: 12px; }
+  }
   /* 장바구니 미니 버튼 — 앱 인브라우저·Sites 임베드에서 하단 바가 가려져도 항상 누를 수 있게 헤더에 둔다 */
   .hd-cart {
     display: none; flex-shrink: 0; align-items: center; gap: 4px;
@@ -88,7 +148,7 @@
   .search { position: relative; }
   .search input {
     width: 100%; border: 1.5px solid transparent; border-radius: 12px;
-    padding: 10px 38px 10px 36px; font-size: 13.5px; font-weight: 600;
+    padding: 10px 38px 10px 36px; font-size: 16px; font-weight: 600;
     background: #f1f3f6; color: var(--text); outline: none;
     transition: background .15s, border-color .15s, box-shadow .15s;
   }
@@ -111,7 +171,7 @@
   .chips-row {
     display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
     padding: 9px 14px; scroll-behavior: smooth;
-    max-width: 1080px; margin: 0 auto;
+    max-width: 480px; margin: 0 auto;
   }
   .chips-row::-webkit-scrollbar { display: none; }
   .chip {
@@ -147,37 +207,30 @@
   .hslide.sale { background: linear-gradient(118deg, #166534 0%, #14532d 55%, #0f3d22 100%); }
   .hslide.sale .hsl-badge {
     background: #fff; color: #c2410c; border-color: rgba(255,255,255,.6);
-    font-size: 11px; font-weight: 900;
+    font-size: 10px; font-weight: 900;
   }
-  .hslide.sale .hsl-txt h1 { color: #fff; font-size: 19px; }
-  .hslide.sale .hsl-txt h2 { color: #fcd34d; font-size: 21px; letter-spacing: -1px; }
-  .hslide.sale .hsl-txt p { color: rgba(255,255,255,.92); font-size: 11.5px; }
+  .hslide.sale .hsl-txt h1 { color: #fff; font-size: 15.5px; }
+  .hslide.sale .hsl-txt h2 { color: #fcd34d; font-size: 18px; letter-spacing: -1px; }
+  .hslide.sale .hsl-txt p { color: rgba(255,255,255,.92); font-size: 10.5px; }
   .hslide.sale .hsl-txt p s { color: rgba(255,255,255,.66); font-weight: 700; }
-  .hslide.sale .hsl-txt p b { color: #fff; font-size: 14px; font-weight: 900; }
+  .hslide.sale .hsl-txt p b { color: #fff; font-size: 13px; font-weight: 900; }
   .hslide.sale .hsl-fig { background: rgba(255,255,255,.18); box-shadow: 0 10px 26px rgba(6,46,25,.32); }
   .hslide.sale .hsl-in { cursor: pointer; }
-  @media (max-width: 430px) {
-    .hslide.sale .hsl-txt h1 { font-size: 15.5px; }
-    .hslide.sale .hsl-txt h2 { font-size: 18px; }
-    .hslide.sale .hsl-txt p { font-size: 10.5px; }
-    .hslide.sale .hsl-txt p b { font-size: 13px; }
-    .hslide.sale .hsl-badge { font-size: 10px; }
-  }
   .hsl-in {
-    display: flex; align-items: center; gap: 12px; width: 100%;
-    padding: 18px 18px 20px;
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 15px 15px 22px;
   }
   .hsl-txt { flex: 1 1 60%; min-width: 0; }
   .hsl-badge {
     display: inline-block; background: #fff; color: #5b4bd6;
-    font-size: 10.5px; font-weight: 900; letter-spacing: -0.3px;
-    padding: 4px 9px; border-radius: 999px; margin-bottom: 8px;
+    font-size: 9.5px; font-weight: 900; letter-spacing: -0.3px;
+    padding: 3px 7px; border-radius: 999px; margin-bottom: 6px;
     border: 1px solid rgba(91,75,214,.18);
   }
   .hslide.t2 .hsl-badge { color: var(--brand-d); border-color: rgba(21,128,61,.22); }
   .hslide.t3 .hsl-badge { background: rgba(255,255,255,.14); color: #eae6ff; border-color: rgba(255,255,255,.22); }
   .hsl-txt h1 {
-    margin: 0 0 3px; font-size: 20px; line-height: 1.28; letter-spacing: -0.9px;
+    margin: 0 0 3px; font-size: 17.5px; line-height: 1.3; letter-spacing: -0.9px;
     color: #1a1f47; font-weight: 900;
   }
   .hsl-txt h1 em { font-style: normal; color: #5b4bd6; }
@@ -186,16 +239,16 @@
   .hslide.t3 .hsl-txt h1 { color: #ffffff; }
   .hslide.t3 .hsl-txt h1 em { color: #ffd166; }
   .hsl-txt h2 {
-    margin: 0 0 7px; font-size: 16.5px; line-height: 1.26; letter-spacing: -0.7px;
+    margin: 0 0 5px; font-size: 13.5px; line-height: 1.26; letter-spacing: -0.7px;
     color: var(--brand); font-weight: 900;
   }
-  .hsl-txt p { margin: 0; font-size: 11px; line-height: 1.5; color: #5a6080; font-weight: 700; }
+  .hsl-txt p { margin: 0; font-size: 10px; line-height: 1.5; color: #5a6080; font-weight: 700; }
   .hslide.t2 .hsl-txt p { color: #4d6f63; }
   .hslide.t3 .hsl-txt p { color: rgba(255,255,255,.72); }
   .hslide.t3 .hsl-txt h2 { color: #ffd9a8; }
   .hsl-fig {
-    flex: 1 1 40%; max-width: 290px; aspect-ratio: 5 / 4; position: relative;
-    border-radius: 15px; overflow: hidden;
+    flex: 0 0 38%; max-width: 150px; aspect-ratio: 5 / 4; position: relative;
+    border-radius: 12px; overflow: hidden;
     background: linear-gradient(150deg, #dcdff8 0%, #cfd4f4 100%);
     box-shadow: 0 8px 22px rgba(70,80,170,.16);
   }
@@ -207,15 +260,15 @@
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 4px; text-align: center;
   }
-  .hsl-ph .e { font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.10)); }
-  .hsl-ph .t { font-size: 10.5px; font-weight: 900; color: rgba(30,35,60,.55); letter-spacing: -0.3px; }
+  .hsl-ph .e { font-size: 30px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.10)); }
+  .hsl-ph .t { font-size: 9px; font-weight: 900; color: rgba(30,35,60,.55); letter-spacing: -0.3px; }
   .hslide.t2 .hsl-ph .t { color: rgba(120,50,10,.55); }
   .hslide.t3 .hsl-ph .t { color: rgba(30,45,90,.55); }
   .hnav {
     position: absolute; top: 50%; transform: translateY(-50%);
     width: 30px; height: 30px; border-radius: 50%; border: none;
     background: rgba(255,255,255,.82); color: #2b3350; font-size: 17px; font-weight: 900;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; display: none; align-items: center; justify-content: center;
     box-shadow: 0 2px 8px rgba(17,24,39,.14); line-height: 1; padding: 0 0 2px;
     opacity: .88; transition: opacity .15s, background .15s; z-index: 3;
   }
@@ -238,36 +291,7 @@
   .hero-vp.dark .hdot { background: rgba(255,255,255,.34); }
   .hero-vp.dark .hdot.on { background: #ffd166; }
   .hero-vp.dark .hnav { background: rgba(255,255,255,.86); color: #1e2246; }
-  @media (max-width: 560px) {
-    .hd-right { display: none; }
-  }
-  @media (max-width: 430px) {
-    .hsl-in { padding: 15px 15px 22px; gap: 9px; }
-    .hsl-txt h1 { font-size: 17.5px; line-height: 1.3; }
-    .hsl-txt h2 { font-size: 13.5px; margin-bottom: 5px; }
-    .hsl-txt p { font-size: 10px; }
-    .hsl-badge { font-size: 9.5px; padding: 3px 7px; margin-bottom: 6px; }
-    .hsl-fig { flex: 0 0 38%; max-width: 150px; border-radius: 12px; }
-    .hsl-ph .e { font-size: 30px; }
-    .hsl-ph .t { font-size: 9px; }
-    .cart-hint { display: none; }
-    .cart-amt { font-size: 18px; }
-    .btn-order { padding: 12px 16px; font-size: 14px; }
-    .cart-in { padding: 8px 14px 9px; }
-    .ship-slim { padding: 6px 14px 7px; }
-  }
-  @media (min-width: 700px) {
-    .hsl-in { padding: 24px 62px 28px; gap: 26px; }
-    .hsl-txt h1 { font-size: 27px; }
-    .hsl-txt h2 { font-size: 22px; margin-bottom: 9px; }
-    .hsl-txt p { font-size: 13px; }
-    .hsl-fig { max-width: 440px; aspect-ratio: 5 / 4; }
-    .hero { padding: 16px 16px 0; }
-    .hnav { width: 34px; height: 34px; font-size: 19px; }
-    .hnav.prev { left: 12px; }
-    .hnav.next { right: 12px; }
-  }
-  @media (max-width: 699px) { .hnav { display: none; } }
+  /* 모바일 기준 통일 — 히어로·그리드·시트의 데스크톱 확대 규칙을 제거했다 */
 
   /* ── 주문 마감 안내 / 무료배달 게이지 ── */
   .closed { padding: 10px 12px 0; }
@@ -281,7 +305,7 @@
   .closed.rz .closed-in span { color: #4338ca; }
   /* 무료배달 게이지 — 하단 주문 바(cartbar) 위에 딱 붙은 슬림 스트립 */
   .ship-slim {
-    padding: 7px 14px 7px;
+    padding: 6px 14px 7px;
     background: #f3fbf6;
     border-bottom: 1px solid #e2f0e8;
   }
@@ -297,7 +321,7 @@
   /* ── 섹션 헤더 ── */
   .sec-hd {
     display: flex; align-items: baseline; gap: 7px;
-    padding: 16px 16px 2px; max-width: 1080px; margin: 0 auto;
+    padding: 16px 16px 2px; max-width: 480px; margin: 0 auto;
   }
   .sec-hd h3 { margin: 0; font-size: 15.5px; font-weight: 900; letter-spacing: -0.5px; }
   .sec-hd .n { font-size: 12px; font-weight: 800; color: var(--mute); }
@@ -305,10 +329,9 @@
   /* ── 상품 그리드 ── */
   .grid {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px; padding: 10px 12px 4px; max-width: 1080px; margin: 0 auto;
+    gap: 10px; padding: 10px 12px 4px; max-width: 480px; margin: 0 auto;
   }
-  @media (min-width: 620px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; } }
-  @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; } }
+  /* 상품 그리드는 어느 화면 폭에서도 모바일 2열 고정 */
 
   .card {
     position: relative; background: var(--card); border: 1px solid var(--line);
@@ -406,14 +429,14 @@
   @keyframes sh { to { background-position: -220% 0; } }
 
   .foot {
-    max-width: 1080px; margin: 22px auto 0; padding: 18px 16px 30px;
+    max-width: 480px; margin: 22px auto 0; padding: 18px 16px 30px;
     color: #8b919b; font-size: 11px; line-height: 1.7; border-top: 1px solid var(--line);
   }
   .foot b { color: #5b6472; font-weight: 900; }
 
   /* ── 하단 사업자 정보 · 약관 (법정 고지) ── */
   .legal {
-    max-width: 1080px; margin: 0 auto;
+    max-width: 480px; margin: 0 auto;
     padding: 2px 16px calc(34px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--line);
     color: #8b919b;
@@ -443,9 +466,9 @@
 
   /* ── 하단 장바구니 바 (바닥에서 띄운 플로팅 바) ── */
   .cartbar {
-    position: fixed; left: 12px; right: 12px; z-index: 45;
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 45;
+    width: calc(100% - 24px); max-width: 456px; margin: 0 auto;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    max-width: 1056px; margin: 0 auto;
     background: #fff;                 /* 여기도 blur 제거(스크롤 중 재래스터 방지) */
     border: 1px solid var(--line);
     border-radius: 18px;
@@ -455,10 +478,10 @@
     transition: opacity .2s ease, transform .24s cubic-bezier(.22,.9,.24,1);
   }
   /* 푸터 인라인 주문 카드가 보이면 하단 바를 살짝 내리며 감춘다 */
-  .cartbar.hide { opacity: 0; transform: translate3d(0, 10px, 0); pointer-events: none; }
+  .cartbar.hide { opacity: 0; transform: translate3d(-50%, 10px, 0); pointer-events: none; }
 
   /* ── 페이지 맨 아래(푸터 위) 인라인 주문 버튼 — 어떤 브라우저에서도 잘리지 않는 안전장치 ── */  .foot-cta {
-    margin: 16px auto 0; max-width: 1080px; padding: 0 16px;
+    margin: 16px auto 0; max-width: 480px; padding: 0 16px;
   }
   .foot-cta-in {
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -471,21 +494,21 @@
   .foot-cta .btn-order { flex-shrink: 0; }
   .foot-cta-h { font-size: 11px; font-weight: 800; color: var(--cta); margin-top: 7px; padding: 0 4px; }
   .foot-cta-h.ok { color: var(--brand); }
-  .cart-in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 8px 12px 9px; }
+  .cart-in { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px 9px; }
   /* Google Sites 임베드: iframe이 화면보다 길어 고정 바가 잘리고 왼쪽 아래 ⓘ 버튼과 겹친다 → 바를 위로 띄우고 왼쪽을 비운다 */
-  body.in-embed .cartbar { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); left: 42px; }
-  body.in-embed { padding-bottom: calc(198px + env(safe-area-inset-bottom, 0px)); }
+  body.in-embed .cartbar { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 54px); }
+  body.in-embed .wrap { padding-bottom: calc(198px + env(safe-area-inset-bottom, 0px)); }
   /* 주문서·상세 시트의 맨 아래 버튼도 사이트 ⓘ 버튼에 가리지 않게 바닥을 띄운다 */
   body.in-embed .modal { padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
   body.in-embed .sheet-ft { padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
   .cart-l { flex: 1; min-width: 0; }
   .cart-cnt { font-size: 11px; color: var(--sub); font-weight: 800; }
-  .cart-amt { font-size: 19px; font-weight: 900; letter-spacing: -0.7px; line-height: 1.2; }
-  .cart-hint { font-size: 10.5px; font-weight: 800; color: var(--cta); margin-top: 1px; }
+  .cart-amt { font-size: 18px; font-weight: 900; letter-spacing: -0.7px; line-height: 1.2; }
+  .cart-hint { display: none; font-size: 10.5px; font-weight: 800; color: var(--cta); margin-top: 1px; }
   .cart-hint.ok { color: var(--brand); }
   .btn-order {
     border: none; background: var(--cta); color: #fff;
-    font-size: 14.5px; font-weight: 900; padding: 14px 20px; border-radius: 13px;
+    font-size: 14px; font-weight: 900; padding: 12px 16px; border-radius: 13px;
     cursor: pointer; white-space: nowrap;
     box-shadow: 0 5px 16px rgba(21,128,61,.28);
     transition: background .15s, box-shadow .15s, opacity .15s;
@@ -576,7 +599,7 @@
   }
   .modal-bg.open { opacity: 1; visibility: visible; pointer-events: auto; }
   .modal {
-    width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+    width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
     -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     background: #fff; border-radius: 22px 22px 0 0;
     padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
@@ -600,7 +623,7 @@
   .row { display: flex; gap: 7px; }
   .inp {
     flex: 1; min-width: 0; width: 100%; border: 1px solid #dfe3e8; border-radius: 11px;
-    padding: 11px 12px; font-size: 14px; background: #fff; color: var(--text); outline: none;
+    padding: 11px 12px; font-size: 16px; background: #fff; color: var(--text); outline: none;
     transition: border-color .15s, box-shadow .15s;
     scroll-margin-top: 84px;   /* 자동 스크롤 시 붙박이 헤더에 가리지 않게 */
   }
@@ -651,7 +674,7 @@
   .inp-ro::placeholder { font-size: 11px; letter-spacing: -0.3px; }
   .inp-ro:focus { border-color: var(--line); box-shadow: none; }
   /* ── 주소 검색(다음 우편번호) 레이어 ── */
-  .pc-layer { position: fixed; inset: 0; z-index: 90; background: #fff; display: flex; flex-direction: column;
+  .pc-layer { position: fixed; inset: 0; margin: 0 auto; max-width: 480px; z-index: 90; background: #fff; display: flex; flex-direction: column; box-shadow: 0 0 60px rgba(0,0,0,.18);
     opacity: 0; visibility: hidden; pointer-events: none; transform: translate3d(0, 10px, 0);
     transition: opacity .2s ease, transform .26s cubic-bezier(.22,.9,.24,1), visibility .2s;
   }
@@ -877,7 +900,8 @@
     letter-spacing: -0.3px; line-height: 1.2;
   }
   .sheet {
-    position: fixed; inset: 0; z-index: 70; background: #fff;
+    position: fixed; inset: 0; margin: 0 auto; max-width: 480px; z-index: 70; background: #fff;
+    box-shadow: 0 0 60px rgba(0,0,0,.18);
     display: flex; flex-direction: column;
     opacity: 0; visibility: hidden; pointer-events: none;
     transform: translate3d(26px, 0, 0);
@@ -1009,11 +1033,6 @@
   }
   .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
   .cart-full { font-size: 11px; color: var(--mute); font-weight: 700; text-decoration: line-through; margin-left: 5px; }
-  @media (min-width: 700px) {
-    .sheet { left: 50%; transform: translate3d(-50%, 0, 0) translate3d(26px, 0, 0); width: 560px; box-shadow: 0 0 60px rgba(0,0,0,.22); }
-    .sheet.open { transform: translate3d(-50%, 0, 0); }
-    .d-hero { max-height: 52vh; }
-  }
 
   /* ── 터치 피드백 · 숫자 팝 · 그리드 전환 (UI 부드럽게) ── */
   .btn-add, .btn-order, .d-add, .btn-main, .btn-line, .btn-calc, .btn-find, .pay, .sp,
@@ -1031,10 +1050,7 @@
   @keyframes gridIn { from { opacity: .55; transform: translate3d(0, 4px, 0); } to { opacity: 1; transform: none; } }
   .grid.g-in { animation: gridIn .22s ease-out; }
 
-  /* iOS 인풋 자동 확대 방지 — 모바일 입력창은 16px 이상 */
-  @media (max-width: 560px) {
-    .inp, .search input { font-size: 16px; }
-  }
+  /* 입력창은 모바일 기준 16px 고정 (iOS 자동 확대 방지) */
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -1054,7 +1070,7 @@
   .unit-row .unit { font-size: 10.5px; font-weight: 700; color: var(--mute); letter-spacing: -.2px; }
 
   /* ── v40 ① 🔥 오늘의 초특가 (N% 이상) 가로 스크롤 줄 ── */
-  .special { padding: 2px 0 0; max-width: 1080px; margin: 0 auto; }
+  .special { padding: 2px 0 0; max-width: 480px; margin: 0 auto; }
   .special[hidden] { display: none; }
   .special-hd { display: flex; align-items: baseline; gap: 7px; padding: 12px 16px 2px; }
   .special-hd h3 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -.5px; color: #c2410c; }
@@ -1094,7 +1110,7 @@
   .sp-card .sp-unit { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 700; color: var(--mute); }
 
   /* ── v40 ③ 🔁 지난 주문 다시 담기 ── */
-  .reorder { padding: 10px 12px 0; max-width: 1080px; margin: 0 auto; }
+  .reorder { padding: 10px 12px 0; max-width: 480px; margin: 0 auto; }
   .reorder[hidden] { display: none; }
   .reorder-btn {
     display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
@@ -1146,13 +1162,9 @@
 
   <header class="hd">
     <div class="hd-in">
-      <div class="hd-top">
-        <div class="logo">🌿 <em>식자재마트</em></div>
-        <span class="hd-badge">08:00~03:00 운영</span>
-        <span class="hd-right" id="hdCount">배달 08:00 ~ 03:00</span>
-        <button type="button" class="hd-cart" id="hdCart" onclick="openOrder()" aria-label="장바구니 주문서 열기">
-          <span class="hd-cart-i">🛒</span><b id="hdCartN">0</b><span class="hd-cart-t" id="hdCartT"></span>
-        </button>
+      <div class="hd-top" role="group" aria-label="신선계란 알짜상회 간판">
+        <div class="neon-main"><span class="ng">메가혼밥</span>에서 운영하는 <span class="ny">신선계란 알짜상회</span> <span class="nc">!!</span></div>
+        <div class="neon-sub"><span class="ny">유통업자와 대판 싸우고</span> <span class="ng">직접 도매합니다</span></div>
       </div>
       <div class="search">
         <span class="ico">🔍</span>
