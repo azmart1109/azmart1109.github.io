@@ -1040,7 +1040,7 @@
     word-break: keep-all;
   }
   .bulk-tbl td:nth-child(2) { text-align: right; white-space: nowrap; }
-  .bulk-tbl td:nth-child(3) { text-align: right; }
+  .bulk-tbl td:nth-child(3) { text-align: right; white-space: nowrap; }
   .bulk-tbl tr.on td { background: #f0fdf6; }
   .bulk-tbl tr.on td:first-child { border-radius: 10px 0 0 10px; color: var(--brand-d); }
   .bulk-tbl tr.on td:last-child { border-radius: 0 10px 10px 0; }
@@ -2820,14 +2820,14 @@
     var sale = salePriceOf(p);
     var rows = tiers.map(function (t) {
       var rowPrice = (sale !== null && sale < t.price) ? sale : t.price;
-      var save = a.base - rowPrice;
+      var save = (a.base - rowPrice) * t.qty;   // v51.1: 그 수량을 살 때의 총 할인액
       var active = !!(cur && cur.qty === t.qty);
       return '<tr class="' + (active ? 'on' : '') + '" data-qty="' + t.qty + '" role="button" tabindex="0" aria-pressed="' + (active ? 'true' : 'false') + '"' +
         ' onclick="setInlineBulkQtyTo(' + t.qty + ')"' +
         ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();setInlineBulkQtyTo(' + t.qty + ');}">' +
         '<td>' + t.qty + '개 이상</td>' +
         '<td><b>' + won(rowPrice) + '</b></td>' +
-        '<td>' + (save > 0 ? '<span class="save">' + won(save) + ' 할인</span>' : '-') + '</td>' +
+        '<td>' + (save > 0 ? '<span class="save">총 ' + won(save) + ' 할인</span>' : '-') + '</td>' +
       '</tr>';
     }).join('');
     var unitLine = '개당 ' + won(a.up) + (a.saveTot > 0 ? ' <span class="ib-save">· ' + won(a.saveTot) + ' 할인</span>' : '');
@@ -4982,14 +4982,14 @@
     if (tiers.length) {
       var rows = tiers.map(function (t) {
         var rowPrice = (sale !== null && sale < t.price) ? sale : t.price;
-        var save = base - rowPrice;
+        var save = (base - rowPrice) * t.qty;   // v51.1: 그 수량을 살 때의 총 할인액
         var active = !!(cur && cur.qty === t.qty);
         return '<tr class="' + (active ? 'on' : '') + '" role="button" tabindex="0" aria-pressed="' + (active ? 'true' : 'false') + '"' +
           ' onclick="setDetailQtyTo(' + t.qty + ')"' +
           ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();setDetailQtyTo(' + t.qty + ');}">' +
           '<td>' + t.qty + '개 이상</td>' +
           '<td><b>' + won(rowPrice) + '</b></td>' +
-          '<td>' + (save > 0 ? '<span class="save">' + won(save) + ' 할인</span>' : '-') + '</td>' +
+          '<td>' + (save > 0 ? '<span class="save">총 ' + won(save) + ' 할인</span>' : '-') + '</td>' +
         '</tr>';
       }).join('');
       tierHtml = '<div class="d-sect">' +
