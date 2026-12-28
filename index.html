@@ -1567,6 +1567,40 @@
   .sheet-hd { background: rgba(255,255,255,.94); }
   .sheet-ft { box-shadow: 0 -6px 22px rgba(17,24,39,.07); }
   .toast { border-radius: 16px; background: rgba(18,30,24,.92); box-shadow: 0 10px 28px rgba(10,30,20,.20); }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v50 — 담기 → 상품 상세(수량별 다량할인) 시트
+     기존 상품 상세 풀스크린 시트(#detailSheet)를 그대로 확장한다(별도 팝업 없음).
+     ══════════════════════════════════════════════════════════════════════ */
+  /* 시트 등장 — 사이트 바텀시트와 같은 결의 부드러운 슬라이드업 + 페이드 */
+  .sheet {
+    transform: translate3d(0, 18px, 0);
+    transition: opacity .22s ease-out, transform .28s cubic-bezier(.22,.9,.24,1), visibility .22s;
+  }
+  .sheet.open { transform: none; }
+
+  /* 다량할인 표 — 수량 줄을 누르면 그 수량으로 바로 선택 */
+  .bulk-tbl tbody tr { cursor: pointer; }
+  .bulk-tbl tbody td { transition: background .16s ease, color .16s ease; }
+  .bulk-tbl tbody tr:active td { background: #eef9f1; }
+  .bulk-tbl tbody tr:focus-visible { outline: 2px solid rgba(21,128,61,.45); outline-offset: -2px; }
+  .bulk-tbl tr.on td { background: #e9f7ef; }
+  .d-t .d-t-tap { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--mute); letter-spacing: -.2px; }
+
+  /* 실시간 금액 · 다음 할인 단계 · 배송 팁 */
+  .d-total .d-tot-lb { font-size: 11px; font-weight: 800; color: var(--sub); margin-right: 3px; letter-spacing: -.2px; }
+  .d-save { color: var(--cta-d); font-weight: 900; }
+  .d-next { font-size: 10.5px; font-weight: 800; color: var(--brand-d); line-height: 1.4; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-next.none { color: var(--sub); }
+  .d-chip.tip { background: #eaf7ef; color: var(--brand-d); border: 1px solid #d3ead9; letter-spacing: -.2px; }
+  .d-chip.tip.done { background: #dcf3e4; border-color: #bfe6cc; }
+
+  /* v50: 실시간 금액 줄이 늘어난 만큼 시트 안쪽 여백을 살짝 다듬어 다량할인 표·안내문이
+     푸터에 가리지 않고 한 화면에 들어오게 */
+  .d-sect { padding: 10px 14px 12px; }
+  .d-t { margin-bottom: 7px; }
+  .sheet-ft { padding: 7px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .d-ft-row { margin-bottom: 6px; }
 </style>
 </head>
 <body>
@@ -2600,8 +2634,19 @@
     var q = cart[p.id] || 0;
     var pid = esc(p.id);
     if (isSoldOut(p)) return '<button class="btn-add dis" disabled>품절</button>';
-    if (q === 0) return '<button class="btn-add" onclick="changeQty(\'' + jsStr(p.id) + '\',1)">+ 담기</button>';
+    if (q === 0) return '<button class="btn-add" onclick="onCardAdd(\'' + jsStr(p.id) + '\')">+ 담기</button>';
     return '<div class="step"><button onclick="changeQty(\'' + jsStr(p.id) + '\',-1)">−</button><span>' + q + '</span><button onclick="changeQty(\'' + jsStr(p.id) + '\',1)">+</button></div>';
+  }
+
+  // v50: 카드의 + 담기 — 다량할인 단계가 있는 상품은 바로 1개를 담지 않고
+  //      기존 상품 상세 시트(#detailSheet)를 열어 수량·할인표를 먼저 보여 준다.
+  //      (다량할인 없는 상품은 기존처럼 즉시 1개 담기)
+  function onCardAdd(id) {
+    var p = findProductById(id);
+    if (!p) return;
+    if (isSoldOut(p)) { toast('품절된 상품입니다.'); return; }
+    if (parseBulkTiers(p).length) { openDetail(id); return; }
+    changeQty(id, 1);
   }
 
   function patchCard(id) {
@@ -4512,6 +4557,29 @@
     renderDetail();
   }
 
+  // v50: 다량할인 표의 수량 줄을 누르면 그 수량으로 바로 이동
+  function setDetailQtyTo(n) {
+    var p = detailProduct();
+    if (!p) return;
+    var st = stockLeft(p);
+    var maxQ = (st === null) ? 99 : Math.max(1, Math.min(99, st));
+    var want = Math.max(1, Math.floor(Number(n) || 1));
+    if (st !== null && want > st) {
+      toast('재고가 ' + st + '개 남아 ' + st + '개까지만 담을 수 있어요.');
+    }
+    detailQty = Math.max(1, Math.min(maxQ, want));
+    renderDetail();
+  }
+
+  // v50: 수량에 맞춘 한 줄 배송 팁 (v46 판 수 기준 배송료 규칙 그대로)
+  function detailShipTip(q) {
+    if (q <= 1) return '3판 이상 2km 무료배송!';
+    if (q === 2) return '1판 더 담으면 2km 무료배송!';
+    if (q === 3) return '2km 이내 무료배송! · 5판부터 전 지역 무료';
+    if (q === 4) return '1판 더 담으면 전 지역 무료배송!';
+    return '5판 이상 전 지역 무료배송!';
+  }
+
   function renderDetail() {
     var p = detailProduct();
     if (!p) return;
@@ -4527,19 +4595,24 @@
       ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" decoding="async" />'
       : '<span>' + esc(p.icon || '🛒') + '</span>';
 
+    var nextTier = null;
+    for (var ti = 0; ti < tiers.length; ti++) { if (tiers[ti].qty > q) { nextTier = tiers[ti]; break; } }
     var tierHtml = '';
     if (tiers.length) {
       var rows = tiers.map(function (t) {
         var rowPrice = (sale !== null && sale < t.price) ? sale : t.price;
         var save = base - rowPrice;
-        return '<tr class="' + (cur && cur.qty === t.qty ? 'on' : '') + '">' +
+        var active = !!(cur && cur.qty === t.qty);
+        return '<tr class="' + (active ? 'on' : '') + '" role="button" tabindex="0" aria-pressed="' + (active ? 'true' : 'false') + '"' +
+          ' onclick="setDetailQtyTo(' + t.qty + ')"' +
+          ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();setDetailQtyTo(' + t.qty + ');}">' +
           '<td>' + t.qty + '개 이상</td>' +
           '<td><b>' + won(rowPrice) + '</b></td>' +
           '<td>' + (save > 0 ? '<span class="save">' + won(save) + ' 할인</span>' : '-') + '</td>' +
         '</tr>';
       }).join('');
       tierHtml = '<div class="d-sect">' +
-        '<div class="d-t">📦 <em>수량별 다량할인</em></div>' +
+        '<div class="d-t">📦 <em>수량별 다량할인</em><span class="d-t-tap">수량 줄을 누르면 바로 선택</span></div>' +
         '<table class="bulk-tbl"><thead><tr><th>구매 수량</th><th>개당 가격</th><th>혜택</th></tr></thead>' +
         '<tbody>' + rows + '</tbody></table>' +
         '<div class="bulk-note">많이 담을수록 개당 가격이 내려갑니다. 담은 수량에 맞춰 자동 적용됩니다.</div>' +
@@ -4570,6 +4643,7 @@
           (p.cat ? '<span class="d-chip">' + esc(p.cat) + '</span>' : '') +
           (p.spec ? '<span class="d-chip">' + esc(p.spec) + '</span>' : '') +
           detailStockBadge(p) +
+          '<span class="d-chip tip' + (q >= SHIP_RULES.allFreeFromQty ? ' done' : '') + '">🚚 ' + detailShipTip(q) + '</span>' +
         '</div>' +
         '<h2 class="d-name">' + esc(p.name) + '</h2>' +
         '<div class="d-pr">' +
@@ -4582,9 +4656,17 @@
 
     var tot = up * q;
     var listTot = base * q;
-    var unitLine = (up < eff)
-      ? '적용 단가 <b>' + won(up) + '</b><s>' + won(eff) + '</s>'
+    var saveTot = listTot - tot;
+    var unitLine = saveTot > 0
+      ? '개당 ' + won(up) + ' <span class="d-save">· ' + won(saveTot) + ' 할인</span>'
       : (q > 1 ? '1개 ' + won(eff) : '1개 가격');
+    var nextLine = '';
+    if (nextTier) {
+      var nextPrice = (sale !== null && sale < nextTier.price) ? sale : nextTier.price;
+      nextLine = '<div class="d-next">' + (nextTier.qty - q) + '개 더 담으면 ' + nextTier.qty + '개 이상 · 개당 ' + won(nextPrice) + '</div>';
+    } else if (tiers.length && cur) {
+      nextLine = '<div class="d-next none">최고 할인 단가가 적용 중이에요</div>';
+    }
     document.getElementById('detailFt').innerHTML =
       '<div class="d-ft-row">' +
         '<div class="d-step">' +
@@ -4593,13 +4675,14 @@
           '<button type="button" onclick="setDetailQty(1)" aria-label="수량 늘리기">+</button>' +
         '</div>' +
         '<div class="d-amt">' +
-          '<div class="d-unit' + (up < eff ? ' on' : '') + '">' + unitLine + '</div>' +
-          '<div class="d-total">' + (tot < listTot ? '<s>' + won(listTot) + '</s>' : '') + won(tot) + '</div>' +
+          '<div class="d-unit' + (saveTot > 0 ? ' on' : '') + '">' + unitLine + '</div>' +
+          '<div class="d-total">' + (tot < listTot ? '<s>' + won(listTot) + '</s>' : '') + '<span class="d-tot-lb">총</span>' + won(tot) + '</div>' +
+          nextLine +
         '</div>' +
       '</div>' +
       (isSoldOut(p)
         ? '<button type="button" class="d-add dis" disabled>품절된 상품입니다</button>'
-        : '<button type="button" class="d-add" onclick="addFromDetail()">장바구니 담기 · ' + won(tot) + '</button>');
+        : '<button type="button" class="d-add" onclick="addFromDetail()">' + q + '개 담기 · ' + won(tot) + '</button>');
     fadeImages(document.getElementById('detailBody'));
   }
 
