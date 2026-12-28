@@ -1601,6 +1601,111 @@
   .d-t { margin-bottom: 7px; }
   .sheet-ft { padding: 7px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
   .d-ft-row { margin-bottom: 6px; }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v51 — 담기 → 메인 목록의 같은 행 바로 아래에 펼쳐지는 인라인 다량할인
+     페이지 이동·모달 없이 상품 카드와 같은 결의 패널이 자연스럽게 이어진다.
+     ══════════════════════════════════════════════════════════════════════ */
+  .grid > .inline-bulk { grid-column: 1 / -1; }
+  .inline-bulk {
+    position: relative; grid-column: 1 / -1; width: 100%; margin-top: -4px;
+    pointer-events: none;
+  }
+  .inline-bulk.open { pointer-events: auto; }
+  .ib-caret {
+    position: absolute; top: -7px; left: 25%; width: 14px; height: 14px;
+    background: #fff; border-left: 1.5px solid #cde5d6; border-top: 1.5px solid #cde5d6;
+    transform: translateX(-50%) rotate(45deg);
+    opacity: 0; transition: opacity .18s ease-out; z-index: 2; pointer-events: none;
+  }
+  .inline-bulk[data-col="0"] .ib-caret { left: calc(25% - 3px); }
+  .inline-bulk[data-col="1"] .ib-caret { left: calc(75% + 3px); }
+  .inline-bulk.open .ib-caret { opacity: 1; }
+  .ib-clip {
+    overflow: hidden; max-height: 0; opacity: 0;
+    transform: translate3d(0, -6px, 0);
+    transition: max-height .22s ease-out, opacity .18s ease-out, transform .22s ease-out;
+  }
+  .inline-bulk.open .ib-clip { opacity: 1; transform: none; }
+  .ib-panel {
+    position: relative; background: #fff; border: 1.5px solid #cde5d6; border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15,76,52,.09), 0 2px 6px rgba(17,24,39,.04);
+    padding: 12px 14px 13px;
+  }
+  .ib-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .ib-head-l { min-width: 0; flex: 1; }
+  .ib-title {
+    display: flex; align-items: flex-start; gap: 5px; color: var(--text);
+    font-size: 13.5px; font-weight: 900; line-height: 1.35; letter-spacing: -.4px;
+    word-break: keep-all;
+  }
+  .ib-ico { flex-shrink: 0; line-height: 1.35; }
+  .ib-name { min-width: 0; }
+  .ib-kicker { margin-top: 2px; font-size: 11.5px; font-weight: 900; color: var(--brand); letter-spacing: -.3px; }
+  .ib-close {
+    flex-shrink: 0; border: 1px solid #e1ece5; background: #f5faf7; color: #64746a;
+    font-family: inherit; font-size: 11px; font-weight: 800; line-height: 1.1;
+    padding: 6px 9px; border-radius: 999px; cursor: pointer; letter-spacing: -.2px;
+    transition: background .15s ease, transform .14s ease;
+  }
+  .ib-close:active { background: #e9f4ed; transform: scale(.96); }
+  .ib-tbl { margin-top: 7px; }
+  .ib-tbl th { padding: 0 4px 6px; border-bottom-color: #edf2ee; }
+  .ib-tbl th:nth-child(2), .ib-tbl th:nth-child(3) { width: 33%; }
+  .ib-tbl td { padding: 9px 4px; border-bottom-color: #f0f4f1; }
+  .ib-tbl tbody tr:last-child td { border-bottom: none; }
+  .ib-panel .bulk-note { margin-top: 7px; }
+  .ib-tips { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
+  .ib-tips .d-chip {
+    max-width: 100%; padding: 4px 8px; border-radius: 999px;
+    font-size: 10.5px; line-height: 1.25; white-space: normal; word-break: keep-all;
+  }
+  .ib-ft { margin-top: 11px; padding-top: 11px; border-top: 1px solid #edf3ef; }
+  .ib-ft-row { display: flex; align-items: center; gap: 10px; }
+  .ib-step {
+    display: flex; align-items: center; flex-shrink: 0; overflow: hidden;
+    border: 1.5px solid #dbe7df; border-radius: 12px; background: #f8fbf9;
+  }
+  .ib-step button {
+    width: 38px; height: 40px; border: none; background: transparent;
+    color: var(--text); font-size: 18px; font-weight: 900; cursor: pointer; line-height: 1;
+  }
+  .ib-step button:active { background: #e9f4ed; }
+  .ib-step span { min-width: 34px; text-align: center; font-size: 15px; font-weight: 900; color: var(--brand-d); font-variant-numeric: tabular-nums; }
+  .ib-amt { flex: 1; min-width: 0; text-align: right; }
+  .ib-unit {
+    font-size: 11px; font-weight: 800; color: var(--sub); line-height: 1.35;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ib-unit.on { color: var(--brand-d); }
+  .ib-save { color: var(--cta-d); font-weight: 900; }
+  .ib-total { font-size: 18px; font-weight: 900; letter-spacing: -.5px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .ib-total s { font-size: 11px; color: var(--mute); font-weight: 700; margin-right: 3px; }
+  .ib-tot-lb { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: -.2px; }
+  .ib-add {
+    width: 100%; height: 48px; margin-top: 10px; border: none; border-radius: 14px;
+    background: linear-gradient(180deg, #1aa34a, #15803d); color: #fff;
+    font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: -.3px;
+    cursor: pointer; box-shadow: 0 5px 16px rgba(21,128,61,.26), inset 0 1px 0 rgba(255,255,255,.14);
+    transition: transform .14s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .ib-add:hover { background: linear-gradient(180deg, #199a45, #147336); }
+  .ib-add:active { transform: scale(.98); background: linear-gradient(180deg, #15803d, #12652f); }
+  .ib-add.dis { background: #e3e6ea; color: #9aa1ab; box-shadow: none; }
+  .card.inline-open {
+    border-color: #b7dfc6;
+    box-shadow: 0 0 0 2.5px rgba(21,128,61,.14), 0 7px 18px rgba(15,76,52,.09);
+  }
+  @media (hover: hover) {
+    .card.inline-open:hover {
+      border-color: #b7dfc6;
+      box-shadow: 0 0 0 2.5px rgba(21,128,61,.16), 0 10px 24px rgba(15,76,52,.11);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .inline-bulk .ib-clip, .inline-bulk .ib-caret { transition: none; }
+    .inline-bulk .ib-clip { transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -2638,14 +2743,286 @@
     return '<div class="step"><button onclick="changeQty(\'' + jsStr(p.id) + '\',-1)">−</button><span>' + q + '</span><button onclick="changeQty(\'' + jsStr(p.id) + '\',1)">+</button></div>';
   }
 
-  // v50: 카드의 + 담기 — 다량할인 단계가 있는 상품은 바로 1개를 담지 않고
-  //      기존 상품 상세 시트(#detailSheet)를 열어 수량·할인표를 먼저 보여 준다.
-  //      (다량할인 없는 상품은 기존처럼 즉시 1개 담기)
+  // v51: 카드의 + 담기 — 다량할인 단계가 있는 상품은 페이지를 옮기지 않고
+  //      메인 목록에서 그 카드가 있는 행 바로 아래에 인라인 다량할인 패널을 펼친다.
+  //      (다량할인 없는 상품은 기존처럼 즉시 1개 담기 · 카드 사진/상품명 클릭은 상세 시트 그대로)
+  var inlineBulkId = null;
+  var inlineBulkQty = 1;
+  var inlineBulkCloseTimer = null;
+  var inlineBulkExpandTimer = null;
+  var INLINE_BULK_NOTE = '많이 담을수록 개당 가격이 내려갑니다. 담은 수량에 맞춰 자동 적용됩니다.';
+
+  function prefersReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (e) { return false; }
+  }
+
+  function inlineBulkProduct() {
+    return inlineBulkId ? findProductById(inlineBulkId) : null;
+  }
+
+  function inlineBulkMaxQty(p) {
+    var st = p ? stockLeft(p) : null;
+    return st === null ? 99 : Math.max(1, Math.min(99, st));
+  }
+
+  function resetInlineBulkState() {
+    inlineBulkId = null;
+    inlineBulkQty = 1;
+    if (inlineBulkCloseTimer) { clearTimeout(inlineBulkCloseTimer); inlineBulkCloseTimer = null; }
+    if (inlineBulkExpandTimer) { clearTimeout(inlineBulkExpandTimer); inlineBulkExpandTimer = null; }
+  }
+
+  function markInlineCard(id, on) {
+    var el = id ? findCardEl(id) : null;
+    if (!el) return;
+    if (on) el.classList.add('inline-open');
+    else el.classList.remove('inline-open');
+  }
+
+  function closeInlineBulk(immediate) {
+    var box = document.getElementById('inlineBulkBox');
+    var oldId = inlineBulkId;
+    if (oldId) markInlineCard(oldId, false);
+    resetInlineBulkState();
+    if (!box) return;
+    if (immediate || prefersReducedMotion()) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      return;
+    }
+    var clip = box.querySelector('.ib-clip');
+    if (clip) {
+      var h = Math.round(clip.getBoundingClientRect().height);
+      clip.style.maxHeight = h + 'px';
+      void clip.offsetHeight;
+    }
+    box.classList.remove('open');
+    if (clip) clip.style.maxHeight = '0px';
+    inlineBulkCloseTimer = setTimeout(function () {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      inlineBulkCloseTimer = null;
+    }, 240);
+  }
+
+  function inlineBulkAmounts(p, q) {
+    var base = Number(p.price || 0);
+    var eff = getUnitPrice(p, 1);
+    var up = getUnitPrice(p, q);
+    var tot = up * q;
+    var listTot = base * q;
+    return { base: base, eff: eff, up: up, tot: tot, listTot: listTot, saveTot: listTot - tot };
+  }
+
+  function inlineBulkInnerHtml(p, tiers) {
+    var q = inlineBulkQty;
+    var a = inlineBulkAmounts(p, q);
+    var cur = tierFor(p, q);
+    var sale = salePriceOf(p);
+    var rows = tiers.map(function (t) {
+      var rowPrice = (sale !== null && sale < t.price) ? sale : t.price;
+      var save = a.base - rowPrice;
+      var active = !!(cur && cur.qty === t.qty);
+      return '<tr class="' + (active ? 'on' : '') + '" data-qty="' + t.qty + '" role="button" tabindex="0" aria-pressed="' + (active ? 'true' : 'false') + '"' +
+        ' onclick="setInlineBulkQtyTo(' + t.qty + ')"' +
+        ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();setInlineBulkQtyTo(' + t.qty + ');}">' +
+        '<td>' + t.qty + '개 이상</td>' +
+        '<td><b>' + won(rowPrice) + '</b></td>' +
+        '<td>' + (save > 0 ? '<span class="save">' + won(save) + ' 할인</span>' : '-') + '</td>' +
+      '</tr>';
+    }).join('');
+    var unitLine = '개당 ' + won(a.up) + (a.saveTot > 0 ? ' <span class="ib-save">· ' + won(a.saveTot) + ' 할인</span>' : '');
+    var totalHtml = (a.tot < a.listTot ? '<s>' + won(a.listTot) + '</s>' : '') +
+      '<span class="ib-tot-lb">총</span> ' + won(a.tot);
+    return '<div class="ib-head">' +
+        '<div class="ib-head-l">' +
+          '<div class="ib-title"><span class="ib-ico" aria-hidden="true">📦</span><span class="ib-name">' + esc(p.name) + '</span></div>' +
+          '<div class="ib-kicker">수량별 다량할인</div>' +
+        '</div>' +
+        '<button type="button" class="ib-close" onclick="closeInlineBulk()" aria-label="다량할인 닫기">닫기 <span aria-hidden="true">✕</span></button>' +
+      '</div>' +
+      '<table class="bulk-tbl ib-tbl"><thead><tr><th>구매 수량</th><th>개당 가격</th><th>혜택</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' +
+      '<div class="bulk-note">' + INLINE_BULK_NOTE + '</div>' +
+      '<div class="ib-tips"><span class="d-chip tip' + (q >= SHIP_RULES.allFreeFromQty ? ' done' : '') + '" id="ibTip">🚚 ' + esc(detailShipTip(q)) + '</span></div>' +
+      '<div class="ib-ft">' +
+        '<div class="ib-ft-row">' +
+          '<div class="ib-step">' +
+            '<button type="button" onclick="setInlineBulkQty(-1)" aria-label="수량 줄이기">−</button>' +
+            '<span id="ibQty">' + q + '</span>' +
+            '<button type="button" onclick="setInlineBulkQty(1)" aria-label="수량 늘리기">+</button>' +
+          '</div>' +
+          '<div class="ib-amt">' +
+            '<div class="ib-unit' + (a.saveTot > 0 ? ' on' : '') + '" id="ibUnit">' + unitLine + '</div>' +
+            '<div class="ib-total" id="ibTotal">' + totalHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="ib-add" id="ibAdd" onclick="addFromInlineBulk()">' + q + '개 담기 · ' + won(a.tot) + '</button>' +
+      '</div>';
+  }
+
+  function syncInlineBulkUi(p) {
+    var box = document.getElementById('inlineBulkBox');
+    if (!box || !p) return;
+    var q = inlineBulkQty;
+    var a = inlineBulkAmounts(p, q);
+    var cur = tierFor(p, q);
+    var rows = box.querySelectorAll('.ib-tbl tbody tr');
+    for (var i = 0; i < rows.length; i++) {
+      var active = !!(cur && Number(rows[i].getAttribute('data-qty')) === cur.qty);
+      if (active) rows[i].classList.add('on'); else rows[i].classList.remove('on');
+      rows[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    var qtyEl = document.getElementById('ibQty');
+    if (qtyEl) qtyEl.textContent = q;
+    var unitEl = document.getElementById('ibUnit');
+    if (unitEl) {
+      unitEl.className = 'ib-unit' + (a.saveTot > 0 ? ' on' : '');
+      unitEl.innerHTML = '개당 ' + won(a.up) + (a.saveTot > 0 ? ' <span class="ib-save">· ' + won(a.saveTot) + ' 할인</span>' : '');
+    }
+    var totalEl = document.getElementById('ibTotal');
+    if (totalEl) {
+      totalEl.innerHTML = (a.tot < a.listTot ? '<s>' + won(a.listTot) + '</s>' : '') +
+        '<span class="ib-tot-lb">총</span> ' + won(a.tot);
+    }
+    var tipEl = document.getElementById('ibTip');
+    if (tipEl) {
+      tipEl.className = 'd-chip tip' + (q >= SHIP_RULES.allFreeFromQty ? ' done' : '');
+      tipEl.textContent = '🚚 ' + detailShipTip(q);
+    }
+    var addEl = document.getElementById('ibAdd');
+    if (addEl) addEl.textContent = q + '개 담기 · ' + won(a.tot);
+    var clip = box.querySelector('.ib-clip');
+    if (clip && box.classList.contains('open') && clip.style.maxHeight && clip.style.maxHeight !== 'none') {
+      clip.style.maxHeight = box.querySelector('.ib-panel').offsetHeight + 'px';
+    }
+  }
+
+  function scrollInlineBulkIntoView() {
+    var box = document.getElementById('inlineBulkBox');
+    if (!box) return;
+    var cbar = document.querySelector('.cartbar');
+    var barTop = (cbar && !cbar.classList.contains('hide')) ? cbar.getBoundingClientRect().top : window.innerHeight;
+    var hd = document.querySelector('.hd');
+    var topSafe = hd ? hd.getBoundingClientRect().bottom + 10 : 60;
+    var r = box.getBoundingClientRect();
+    if (r.bottom > barTop - 12 || r.top < topSafe) {
+      box.style.scrollMarginBottom = Math.max(12, Math.round(window.innerHeight - barTop + 12)) + 'px';
+      box.style.scrollMarginTop = Math.round(topSafe) + 'px';
+      box.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  }
+
+  function openInlineBulk(id) {
+    var p = findProductById(id);
+    if (!p) return;
+    var tiers = parseBulkTiers(p);
+    if (!tiers.length) return;
+    if (document.getElementById('inlineBulkBox')) closeInlineBulk(true);
+    var items = PRODUCTS.filter(matchFilter);
+    var idx = -1;
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) { idx = i; break; }
+    var cards = document.querySelectorAll('#grid article.card');
+    if (idx < 0) {
+      for (var ci = 0; ci < cards.length; ci++) if (cards[ci].getAttribute('data-id') === id) { idx = ci; break; }
+    }
+    if (idx < 0 || !cards.length) return;
+    var rowEnd = (idx % 2 === 0) ? Math.min(idx + 1, cards.length - 1) : Math.min(idx, cards.length - 1);
+    var anchor = cards[rowEnd];
+    if (!anchor) return;
+
+    inlineBulkId = id;
+    inlineBulkQty = 1;
+    markInlineCard(id, true);
+    var box = document.createElement('div');
+    box.className = 'inline-bulk';
+    box.id = 'inlineBulkBox';
+    box.setAttribute('data-id', id);
+    box.setAttribute('data-col', String(idx % 2));
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', p.name + ' 수량별 다량할인');
+    box.innerHTML = '<span class="ib-caret" aria-hidden="true"></span>' +
+      '<div class="ib-clip"><div class="ib-panel">' + inlineBulkInnerHtml(p, tiers) + '</div></div>';
+    anchor.insertAdjacentElement('afterend', box);
+
+    var clip = box.querySelector('.ib-clip');
+    var panel = box.querySelector('.ib-panel');
+    if (clip) clip.style.maxHeight = '0px';
+    void box.offsetHeight;
+    if (prefersReducedMotion()) {
+      box.classList.add('open');
+      if (clip) clip.style.maxHeight = 'none';
+      scrollInlineBulkIntoView();
+      return;
+    }
+    requestAnimationFrame(function () {
+      if (!box.parentNode || inlineBulkId !== id) return;
+      box.classList.add('open');
+      if (clip) clip.style.maxHeight = panel.offsetHeight + 'px';
+      inlineBulkExpandTimer = setTimeout(function () {
+        if (box.parentNode && box.classList.contains('open') && clip) clip.style.maxHeight = 'none';
+        inlineBulkExpandTimer = null;
+      }, 260);
+    });
+    setTimeout(function () { if (inlineBulkId === id) scrollInlineBulkIntoView(); }, 280);
+  }
+
+  function setInlineBulkQtyTo(n) {
+    var p = inlineBulkProduct();
+    if (!p) return;
+    var maxQ = inlineBulkMaxQty(p);
+    var want = Math.max(1, Math.floor(Number(n) || 1));
+    if (want > maxQ) {
+      toast('재고가 ' + maxQ + '개 남아 ' + maxQ + '개까지만 담을 수 있어요.');
+      want = maxQ;
+    }
+    inlineBulkQty = Math.min(maxQ, want);
+    syncInlineBulkUi(p);
+  }
+
+  function setInlineBulkQty(d) {
+    var p = inlineBulkProduct();
+    if (!p) return;
+    var maxQ = inlineBulkMaxQty(p);
+    var next = Math.max(1, Math.min(maxQ, inlineBulkQty + d));
+    if (d > 0 && next === inlineBulkQty && inlineBulkQty >= maxQ) {
+      toast('재고가 ' + maxQ + '개 남아 ' + maxQ + '개까지만 담을 수 있어요.');
+    }
+    inlineBulkQty = next;
+    syncInlineBulkUi(p);
+  }
+
+  function addFromInlineBulk() {
+    var p = inlineBulkProduct();
+    if (!p) return;
+    if (isSoldOut(p)) { toast('품절된 상품입니다.'); closeInlineBulk(); return; }
+    var q = inlineBulkQty;
+    var st = stockLeft(p);
+    if (st !== null) q = Math.min(q, st);
+    if (q <= 0) return;
+    var cur = cart[p.id] || 0;
+    var next = cur + q;
+    if (st !== null) next = Math.min(next, st);
+    var added = next - cur;
+    if (added <= 0) { toast('품절된 상품입니다.'); return; }
+    cart[p.id] = next;
+    closeInlineBulk();
+    patchCard(p.id);
+    renderSummary();
+    bumpCart();
+    if (detailId === p.id) renderDetail();
+    if (document.getElementById('modalBg').classList.contains('open')) renderOrderModal();
+    toast('장바구니에 담았어요 · ' + added + '개 ' + won(lineTotal(p, added)));
+  }
+
   function onCardAdd(id) {
     var p = findProductById(id);
     if (!p) return;
     if (isSoldOut(p)) { toast('품절된 상품입니다.'); return; }
-    if (parseBulkTiers(p).length) { openDetail(id); return; }
+    if (parseBulkTiers(p).length) {
+      if (inlineBulkId === id && document.getElementById('inlineBulkBox')) { closeInlineBulk(); return; }
+      openInlineBulk(id);
+      return;
+    }
     changeQty(id, 1);
   }
 
@@ -2715,6 +3092,8 @@
   }
 
   function renderGrid() {
+    // 그리드를 다시 그리면 인라인 다량할인 패널도 DOM과 함께 사라진다 — 상태·타이머도 정리
+    if (inlineBulkId || document.getElementById('inlineBulkBox')) resetInlineBulkState();
     var items = PRODUCTS.filter(matchFilter);
     var grid = document.getElementById('grid');
     var empty = document.getElementById('empty');
@@ -4528,6 +4907,8 @@
     var p = null;
     for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) p = PRODUCTS[i];
     if (!p) return;
+    // 상세 시트를 여는 순간 인라인 패널이 남아 있으면 닫아 상태를 하나로 유지
+    if (document.getElementById('inlineBulkBox')) closeInlineBulk(true);
     detailId = id;
     detailQty = cart[id] || 1;
     var st = stockLeft(p);
