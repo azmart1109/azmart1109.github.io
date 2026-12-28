@@ -836,6 +836,11 @@
   .card-call-note b { color: #c2410c; font-weight: 900; }
   .card-call-note span { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; color: #b45309; }
   .card-call-note[hidden] { display: none; }
+  /* ── v47: 상세주소 바로 아래 — 공동현관문 암호(선택) 입력 블록 ── */
+  .ent-box { margin-top: 8px; background: #fff7ed; border: 1.5px solid #fb923c; border-radius: 12px; padding: 10px 12px; }
+  .ent-warn { display: block; font-size: 13px; font-weight: 900; color: #c2410c; line-height: 1.45; letter-spacing: -0.3px; word-break: keep-all; margin-bottom: 7px; }
+  .ent-inp { margin-top: 0 !important; border: 1.5px solid #fdba74 !important; background: #fff !important; font-weight: 700; }
+  .ent-inp::placeholder { color: #b45309; font-weight: 600; }
   .fees { background: #f2f8f5; border: 1px solid #d7eae0; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
   .fee { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px; color: #4b5563; font-weight: 600; gap: 10px; }
   .fee:last-child { margin-bottom: 0; }
@@ -1422,6 +1427,11 @@
         <button type="button" class="btn-find full" id="addrFindBtn" onclick="openPostcode()">🔎 주소 검색</button>
       </div>
       <input class="inp" id="detailAddrInput" type="text" style="margin-top:8px;" placeholder="상세주소 (예: 101동 502호, 1층 매장)" oninput="renderOrderModal()" />
+      <!-- v47: 상세주소 바로 아래 — 아파트·오피스텔 공동현관문 암호(선택 · 필수 차단 없음) -->
+      <div class="ent-box" id="entranceCodeBox">
+        <label class="ent-warn" for="entranceCodeInput">중요! *아파트, 오피스텔 공동현관문 암호 기재 꼭 부탁드려요</label>
+        <input class="inp ent-inp" id="entranceCodeInput" type="text" maxlength="60" autocomplete="off" placeholder="예: #1234* (공동현관 없음 시 비워 두셔도 돼요)" oninput="renderOrderModal()" />
+      </div>
       <div class="addr-res" id="addrResult">아래 '주소 검색' 버튼으로 주소를 선택하시면 거리별 배달료가 자동으로 계산됩니다.</div>
       <div class="addr-warn" id="addrWarn"></div>
       <div class="riz" id="rizCard" role="status" aria-live="polite">
@@ -1492,7 +1502,7 @@
         </div>
       </div>
       <!-- 만나서 카드결제를 선택했을 때만 보이는 02 본인 확인 전화 안내 (updatePayUI) -->
-      <div class="card-call-note" id="cardCallNote" hidden>📞 <b>만나서 카드결제</b>를 선택하실 때만 <b>02 번호</b>로 구매자 본인 확인 전화가 갑니다.<span>주문 후 완료 화면에서 <b>📞 주문확인 전화받기</b> 버튼을 눌러 주세요.</span></div>
+      <div class="card-call-note" id="cardCallNote" hidden>📞 <b>만나서 카드결제</b>를 선택하실 때만 <b>02 번호</b>로 구매자 본인 확인 전화가 갑니다.<span>주문 후 완료 화면에서 <b>[주문확인 전화받기]</b> 버튼을 누르시면 <b>약 5분 뒤(최대 5분 내) 02 번호</b>로 전화가 갑니다.</span></div>
       <!-- 5만 원 이상 + 선입금(카카오페이·토스뱅크·직접 계좌이체)일 때만 보이는 1줄 칩 (updatePayUI) -->
       <div class="pay-safe" id="paySafetyNote" style="display:none;">💡 5만 원 이상 주문은 ‘만나서 카드결제’ 권장</div>
 
@@ -1571,7 +1581,7 @@
     </div>
     <div class="pd-note" id="paydoneNote">송금 앱이 자동으로 열리지 않으면 위 버튼을 눌러 주세요.</div>
     <!-- 02 확인 전화 안내 — 만나서 카드결제에서만 보인다(글자 크게) -->
-    <div class="pd-call" id="paydoneCall" hidden>📞 놀라지 마세요!! 주문 확인을 위해 <b>02 번호</b>로 전화가 갑니다!<span>전화를 받아주셔야 주문이 접수·출발됩니다.</span></div>
+    <div class="pd-call" id="paydoneCall" hidden>📞 놀라지 마세요!! 주문 확인을 위해 <b>약 5분 뒤(최대 5분 내) 02 번호</b>로 전화가 갑니다!<span>전화를 받아주셔야 주문이 접수·출발됩니다.</span></div>
     <button type="button" class="pd-call-btn" id="paydoneCallBtn" onclick="requestConfirmCall()" hidden>📞 주문확인 전화받기</button>
     <button type="button" class="pd-close" onclick="closePayDone()">닫기</button>
   </div>
@@ -2628,6 +2638,7 @@
     var c = calc();
     var detailEl = document.getElementById('detailAddrInput');
     var detailAddr = detailEl ? detailEl.value.trim() : '';
+    var entranceCode = getEntranceCode();
     var lines = PRODUCTS.filter(function (p) { return cart[p.id] > 0; }).map(function (p) {
       var q = cart[p.id];
       var up = getUnitPrice(p, q);
@@ -2642,10 +2653,12 @@
     if (deliveryInfo) {
       var fullAddr = detailAddr ? deliveryInfo.formattedAddress + ' ' + detailAddr : deliveryInfo.formattedAddress;
       lines.push('배달 주소: ' + fullAddr);
+      if (entranceCode) lines.push('공동현관문 암호: ' + entranceCode);
       lines.push('거리: ' + (deliveryInfo.distanceM / 1000).toFixed(2) + 'km');
       lines.push('배달료: ' + won(c.deliveryFee) + ' (' + shipSummaryLabel(c) + ')');
     } else {
       if (detailAddr) lines.push('상세 주소: ' + detailAddr);
+      if (entranceCode) lines.push('공동현관문 암호: ' + entranceCode);
       lines.push('배달료: ' + won(c.deliveryFee) + ' (' + shipSummaryLabel(c) + ')');
     }
     var phone = getPhone();
@@ -2773,6 +2786,8 @@
   function getPhone() { var el = document.getElementById('phoneInput'); return el ? el.value.trim() : ''; }  function getMemo() { var el = document.getElementById('memoInput'); return el ? el.value.trim() : ''; }
   function getReceiptNo() { var el = document.getElementById('receiptNoInput'); return el ? el.value.trim() : ''; }
   function getDepositor() { var el = document.getElementById('depositorInput'); return el ? el.value.trim() : ''; }
+  // v47: 공동현관문 암호(선택) — 비워 두어도 주문 가능(단독주택·1층 배려)
+  function getEntranceCode() { var el = document.getElementById('entranceCodeInput'); return el ? el.value.trim() : ''; }
 
   function formatPhoneInput(el) {
     var d = el.value.replace(/[^0-9]/g, '').slice(0, 11);
@@ -2973,7 +2988,7 @@
     var done = !!callReqSent[no];
     btn.disabled = done;
     btn.textContent = done
-      ? '✅ 주문확인 전화 요청 완료! 곧 02 번호로 전화드립니다'
+      ? '✅ 주문확인 전화 요청 완료! 약 5분 뒤(최대 5분 내) 02 번호로 전화드립니다'
       : '📞 주문확인 전화받기';
   }
 
@@ -2992,7 +3007,7 @@
     apiPost({ action: 'request_call', orderNo: no, callKey: key }).then(function (res) {
       if (!res || !res.ok) throw new Error((res && res.error) ? res.error : '전화 요청을 보내지 못했습니다.');
       setCallBtnState(no, true);
-      toast('전화 요청을 보냈습니다 · 곧 02 번호로 전화드립니다');
+      toast('전화 요청을 보냈습니다 · 약 5분 뒤(최대 5분 내) 02 번호로 전화드립니다');
     }).catch(function (e) {
       callReqSent[no] = false;
       if (btn) { btn.disabled = false; btn.textContent = '📞 주문확인 전화받기 (다시 시도)'; }
@@ -3138,7 +3153,7 @@
     return { ok: true };
   }
 
-  var CONSENT_VERSION = '2026-12-28-v3';
+  var CONSENT_VERSION = '2026-12-28-v4';
   var pendingOrderKey = '';
   function newOrderKey() {
     var out = '';
@@ -3167,6 +3182,7 @@
       phone: getPhone(),
       address: deliveryInfo ? deliveryInfo.formattedAddress : document.getElementById('addrInput').value.trim(),
       detailAddress: detail,
+      entranceCode: getEntranceCode(),
       distanceM: deliveryInfo ? deliveryInfo.distanceM : '',
       payMethod: payMethod || PAY_DEFAULT,
       depositorName: getDepositor(),
@@ -3245,6 +3261,7 @@
       phone: elVal('phoneInput'),
       addr: elVal('addrInput'),
       detail: elVal('detailAddrInput'),
+      entrance: elVal('entranceCodeInput'),
       receipt: (cashReceipt === 'Y') ? 'Y' : 'N',
       receiptNo: elVal('receiptNoInput'),
       t: new Date().getTime()
@@ -3281,6 +3298,7 @@
     if (o.name) document.getElementById('depositorInput').value = o.name;
     if (o.phone) document.getElementById('phoneInput').value = o.phone;
     if (o.detail) document.getElementById('detailAddrInput').value = o.detail;
+    if (o.entrance) { var entEl = document.getElementById('entranceCodeInput'); if (entEl) entEl.value = o.entrance; }
     if (o.receipt === 'Y' || o.receipt === 'N') cashReceipt = o.receipt;
     if (o.receipt === 'Y' && o.receiptNo) document.getElementById('receiptNoInput').value = o.receiptNo;
     if (o.addr) {
@@ -3295,9 +3313,9 @@
 
   // 공용 기기에서도 한 번에 지울 수 있게
   function clearMyInfo() {
-    if (!confirm('이 기기에 저장된 이름·전화번호·주소·현금영수증 정보를 지울까요?\n(지워도 주문은 그대로 하실 수 있습니다)')) return;
+    if (!confirm('이 기기에 저장된 이름·전화번호·주소·공동현관문 암호·현금영수증 정보를 지울까요?\n(지워도 주문은 그대로 하실 수 있습니다)')) return;
     myInfoDel();
-    ['depositorInput', 'phoneInput', 'detailAddrInput', 'receiptNoInput', 'memoInput', 'addrInput'].forEach(function (id) {
+    ['depositorInput', 'phoneInput', 'detailAddrInput', 'entranceCodeInput', 'receiptNoInput', 'memoInput', 'addrInput'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.value = '';
     });
@@ -3408,7 +3426,7 @@
           '<p>판매자와 고객 사이의 분쟁은 「전자상거래 등에서의 소비자보호에 관한 법률」과 「민사소송법」에 따른 관할 법원에서 처리합니다.</p>',
           '<h3>제15조 (약관의 변경)</h3>',
           '<p>약관을 바꿀 때에는 사이트에 게시하며, 게시한 날부터 적용됩니다.</p>',
-          '<p><b>시행일: 2026년 12월 28일 (약관 버전 2026-12-28-v3)</b></p>'
+          '<p><b>시행일: 2026년 12월 28일 (약관 버전 2026-12-28-v4)</b></p>'
         ].join('');
       }
     },
@@ -3421,10 +3439,11 @@
           '<table class="pol-tbl">',
           '<tr><th>필수</th><td>전화번호, 배달 주소·상세주소, 요청사항, 주문자 성함(입금자명), 배달방식·결제방법·주문 내역(상품·금액)</td></tr>',
           '<tr><th>선택</th><td>현금영수증 발급번호(신청한 경우)</td></tr>',
+          '<tr><th>선택</th><td>공동현관문 암호(선택 · 아파트·오피스텔 공동현관 출입용 — 입력하지 않아도 주문 가능)</td></tr>',
           '<tr><th>자동 기록</th><td>개인정보 수집·이용 동의 시각, 동의한 약관 버전</td></tr>',
           '</table>',
-          '<p><b>손님 기기 자동저장(localStorage) 안내</b>: 재주문 편의를 위한 이름·전화번호·주소·현금영수증 정보 자동저장은 <b>별도 외부 서버가 아닌 고객님 본인 기기(브라우저 저장소)</b>에만 저장되며, 주문서 내 <b>‘저장된 내 정보 지우기’</b> 버튼으로 언제든 즉시 삭제하실 수 있습니다.</p>',
-          '<p>주문서에서 ‘다음 주문을 위해 내 정보 기억하기’를 <b>체크해 두시고 주문을 완료하시면</b> 주문자 성함(입금자명)·전화번호·배달 주소·현금영수증 신청 여부가 고객님 본인 기기에만 저장되어 다음 주문 때 자동으로 채워집니다. 체크를 해제하시거나 <b>‘저장된 내 정보 지우기’</b>를 누르시면 즉시 삭제되며, 이 정보는 판매자 서버로 따로 전송되지 않습니다.</p>',
+          '<p><b>손님 기기 자동저장(localStorage) 안내</b>: 재주문 편의를 위한 이름·전화번호·주소·공동현관문 암호·현금영수증 정보 자동저장은 <b>별도 외부 서버가 아닌 고객님 본인 기기(브라우저 저장소)</b>에만 저장되며, 주문서 내 <b>‘저장된 내 정보 지우기’</b> 버튼으로 언제든 즉시 삭제하실 수 있습니다.</p>',
+          '<p>주문서에서 ‘다음 주문을 위해 내 정보 기억하기’를 <b>체크해 두시고 주문을 완료하시면</b> 주문자 성함(입금자명)·전화번호·배달 주소·공동현관문 암호·현금영수증 신청 여부가 고객님 본인 기기에만 저장되어 다음 주문 때 자동으로 채워집니다. 체크를 해제하시거나 <b>‘저장된 내 정보 지우기’</b>를 누르시면 즉시 삭제되며, 이 정보는 판매자 서버로 따로 전송되지 않습니다.</p>',
           '<h3>2. 수집·이용 목적</h3>',
           '<ul><li>주문 확인 및 상품 준비·배달</li><li>입금 확인, 현금영수증 발급</li><li>주문 확인 전화, 고객 문의 응대, 분쟁 처리</li></ul>',
           '<h3>3. 개인정보의 보유 및 이용 기간</h3>',
@@ -3442,7 +3461,7 @@
           '<table class="pol-tbl">',
           '<tr><th>수탁자</th><td>Google LLC (Google 스프레드시트·드라이브·Apps Script)</td></tr>',
           '<tr><th>위탁 업무</th><td>주문 내역·상품 정보 보관, 주문 접수·조회 API 운영</td></tr>',
-          '<tr><th>제공·이용 항목</th><td>전화번호, 배달 주소·상세주소, 주문자 성함, 주문·결제·배달 정보, 동의 시각·약관 버전</td></tr>',
+          '<tr><th>제공·이용 항목</th><td>전화번호, 배달 주소·상세주소, 공동현관문 암호(선택), 주문자 성함, 주문·결제·배달 정보, 동의 시각·약관 버전</td></tr>',
           '</table>',
           '<table class="pol-tbl">',
           '<tr><th>수탁자</th><td>' + BIZ.host + ' (GitHub Pages)</td></tr>',
@@ -3456,7 +3475,7 @@
           '<tr><th>이전받는 자</th><td>Google LLC(미국), ' + BIZ.host + '(미국)</td></tr>',
           '<tr><th>이전 국가</th><td>미국</td></tr>',
           '<tr><th>이전 시기·방법</th><td>주문서 전송·보관 시점에 정보통신망을 통해 전자적으로 전송(Google 스프레드시트·드라이브·Apps Script, GitHub Pages 호스팅)</td></tr>',
-          '<tr><th>이전 항목</th><td>전화번호, 배달 주소·상세주소, 요청사항, 주문자 성함(입금자명), 현금영수증 발급번호(신청 시), 주문·결제·배달 정보, 동의 시각·약관 버전</td></tr>',
+          '<tr><th>이전 항목</th><td>전화번호, 배달 주소·상세주소, 공동현관문 암호(선택), 요청사항, 주문자 성함(입금자명), 현금영수증 발급번호(신청 시), 주문·결제·배달 정보, 동의 시각·약관 버전</td></tr>',
           '<tr><th>이전 목적</th><td>주문 내역 보관·관리 및 주문 페이지 호스팅·데이터 전송</td></tr>',
           '<tr><th>보유·이용 기간</th><td>제3항의 보유 기간과 같거나, 각 사업자의 개인정보처리방침에 따름</td></tr>',
           '</table>',
@@ -3518,7 +3537,7 @@
         return [
           '<p>주문 접수와 배달을 위해 아래와 같이 고객님의 개인정보를 수집·이용합니다. 내용을 확인하신 뒤 동의해 주세요.</p>',
           '<h3>1. 수집·이용하는 개인정보</h3>',
-          '<ul><li>전화번호, 배달 주소·상세주소, 요청사항</li><li>주문자 성함(입금자명 — 입금 확인·주문 확인 전화용)</li><li>현금영수증 발급번호(신청한 경우)</li></ul>',
+          '<ul><li>전화번호, 배달 주소·상세주소, 요청사항</li><li>주문자 성함(입금자명 — 입금 확인·주문 확인 전화용)</li><li>현금영수증 발급번호(신청한 경우)</li><li>공동현관문 암호(선택 — 아파트·오피스텔 공동현관 출입용, 입력하지 않아도 주문 가능)</li></ul>',
           '<h3>2. 수집·이용 목적</h3>',
           '<ul><li>주문 내용 확인, 상품 준비 및 배달</li><li>입금 확인, 현금영수증 발급</li><li>주문 확인 전화 등 고객 응대와 분쟁 처리</li></ul>',
           '<h3>3. 보유·이용 기간</h3>',
