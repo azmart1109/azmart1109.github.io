@@ -663,6 +663,19 @@
   }
   .pd-call.big b { font-size: 19px; font-weight: 900; color: #c2410c; }
   .pd-call.big span { margin-top: 5px; font-size: 13px; font-weight: 800; color: #9a3412; }
+  /* v49: 재주문 자동 인증면제 — 초록 톤 안내 박스 */
+  .pd-call.big.exempt {
+    background: #ecfdf5; border: 2px solid #34d399; color: #065f46;
+  }
+  .pd-call.big.exempt span { color: #047857; }
+  .pd-call.big.exempt .pd-loc {
+    margin-top: 8px; padding: 7px 10px; border-radius: 11px;
+    background: #d1fae5; border: 1px solid #6ee7b7; color: #065f46;
+    font-size: 14px; font-weight: 900;
+  }
+  .pd-call.big.exempt .pd-loc em {
+    display: block; margin-top: 3px; font-style: normal; font-size: 11.5px; font-weight: 700; color: #047857;
+  }
   .pd-call-btn {
     display: block; width: 100%; margin-top: 10px; border: none; border-radius: 13px;
     background: #15803d; color: #fff; font-family: inherit; font-size: 16px; font-weight: 900;
@@ -3251,7 +3264,11 @@
   var payDoneAmt = 0;
   var callReqSent = {};
   var payDoneOrder = { orderNo: '', callKey: '' };
-  function showPayDone(kind, amt, orderNo, callKey) {
+  // v49: 만나서 카드결제 기본(비면제) 02 확인 전화 안내 문구 — 인증면제 주문을 띄운 뒤 다시 기본 화면으로 되돌릴 때 쓴다.
+  var PAYDONE_CALL_HTML = '📞 주문 완료! <b>약 5분 뒤(최대 5분 내) 02 번호</b>로 확인 전화가 갑니다.<span>전화를 받아주셔야 주문이 접수·출발됩니다. 버튼을 누르지 않으셔도 자동으로 전화가 갑니다.</span>';
+  // showPayDone(kind, amt, orderNo, callKey, authExempt, savedCardLocation)
+  //  v49: 만나서 카드결제 + 서버 응답 authExempt === true → 확인 전화 없이 접수된 '기존 인증 고객님' 초록 안내
+  function showPayDone(kind, amt, orderNo, callKey, authExempt, savedCardLocation) {
     var bg = document.getElementById('paydoneBg');
     if (!bg) return '';
     var a = payAmountOf(amt);
@@ -3309,10 +3326,21 @@
       }
     }
     // 02 확인 전화 안내는 만나서 카드결제에서만, 크게
+    //  v49: 서버가 재주문 인증면제(authExempt)로 접수했으면 초록 톤 안내 박스로 전환한다.
     var callBox = document.getElementById('paydoneCall');
+    var exemptNow = isCard && authExempt === true;
     if (callBox) {
       callBox.hidden = !isCard;
-      callBox.className = 'pd-call' + (isCard ? ' big' : '');
+      if (exemptNow) {
+        var savedLoc = String(savedCardLocation || '').trim();
+        callBox.className = 'pd-call big exempt';
+        callBox.innerHTML = '✅ 기존 인증 고객님 확인 완료!' +
+          '<span>확인 전화 없이 바로 주문이 접수됐어요.</span>' +
+          (savedLoc ? '<span class="pd-loc">📍 이전 카드 위치: ' + esc(savedLoc) + '<em>위치 변경 시 요청사항에 남겨 주세요!</em></span>' : '');
+      } else {
+        callBox.className = 'pd-call' + (isCard ? ' big' : '');
+        callBox.innerHTML = PAYDONE_CALL_HTML;
+      }
     }
     var callBtn = document.getElementById('paydoneCallBtn');
     if (callBtn) {
@@ -3388,13 +3416,13 @@
   //  · 카카오페이·토스뱅크: 완료 화면의 버튼을 손님이 눌러야 앱으로 넘어간다(자동 이동 없음)
   //  · 직접 계좌이체: 계좌·금액 안내(송금 버튼 없음)
   //  · 만나서 카드결제: 결제 금액 + 02 확인 전화 자동 안내(v48: 버튼 없이 자동 전화)
-  function afterOrderDone(txt, orderNo, amt, callKey) {
+  function afterOrderDone(txt, orderNo, amt, callKey, authExempt, savedCardLocation) {
     copyTextQuiet(txt);
     var kind = 'bank';
     if (payMethod === PAY_KAKAO) kind = 'kakao';
     else if (payMethod === PAY_TOSS) kind = 'toss';
     else if (payMethod === PAY_CARD) kind = 'card';
-    var url = showPayDone(kind, amt, orderNo, callKey);
+    var url = showPayDone(kind, amt, orderNo, callKey, authExempt === true, savedCardLocation || '');
     window.__payTry = { kind: kind, url: url || '', amount: payAmountOf(amt), auto: false, opened: false, nav: false, byButtonOnly: true };
   }
 
@@ -4292,7 +4320,7 @@
       pendingOrderKey = '';                 // 다음 주문은 새 orderKey 로 접수
       // 서버 저장이 끝난 뒤에만 완료 화면을 띄운다(확정 금액 그대로). 실패·검증 실패면 여기 오지 않는다.
       // 네 가지 결제수단 모두 완료 화면을 띄우고, 송금 앱 이동은 카카오페이·토스뱅크 완료 화면의 버튼으로만 한다.
-      afterOrderDone(txt, doneNo, amt, doneCallKey);
+      afterOrderDone(txt, doneNo, amt, doneCallKey, res.authExempt, res.savedCardLocation);
     }).catch(function () {
       orderSaving = false;
       setCopyBusy(false);
