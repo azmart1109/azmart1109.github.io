@@ -1211,6 +1211,347 @@
   .hd { will-change: box-shadow; }
   .withdraw-note { margin: 8px 0 10px; padding: 9px 10px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 11.5px; font-weight: 700; line-height: 1.5; }
   .withdraw-note button { border: none; background: none; padding: 0; color: #c2410c; font: inherit; font-weight: 900; text-decoration: underline; cursor: pointer; }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v48 — UI 소프트 폴리싱 (CSS 시각 다듬기만 · 문구/데이터/JS 로직 무변경)
+     프레시 그린(#15803d/#16a34a) + 웜 세이지 화이트(#f5f7f5) 공기감
+     ══════════════════════════════════════════════════════════════════════ */
+  :root {
+    --bg: #f5f7f5;
+    --line: #e9ede9;
+    --sh-sm: 0 1px 2px rgba(17,24,39,.03), 0 2px 8px rgba(17,24,39,.04);
+    --sh-md: 0 6px 20px rgba(15,76,52,.08);
+    --sh-lg: 0 12px 32px rgba(15,76,52,.10);
+  }
+  .wrap {
+    box-shadow: 0 0 0 1px rgba(17,24,39,.03), 0 12px 44px rgba(15,76,52,.08);
+  }
+  @media (min-width: 481px) {
+    html, body { background: #e8eeea; }
+  }
+
+  /* 1) 최상단 네온 간판 — 문구·점멸은 그대로, 모서리·글로우만 부드럽게 */
+  .neon-wrap { padding: 12px 12px 0; }
+  .hd-top {
+    border-radius: 20px;
+    border-width: 1.5px;
+    box-shadow:
+      0 0 0 1px rgba(57,255,136,.10) inset,
+      0 0 12px rgba(57,255,136,.30),
+      0 0 28px rgba(57,255,136,.15),
+      0 6px 20px rgba(10,36,26,.20);
+  }
+  .neon-sub { border-top-color: rgba(125,255,178,.18); }
+  @keyframes neonBoard {
+    0%, 100% { border-color: rgba(57,255,136,.46); box-shadow: 0 0 0 1px rgba(57,255,136,.10) inset, 0 0 10px rgba(57,255,136,.26), 0 0 24px rgba(57,255,136,.14), 0 6px 20px rgba(10,36,26,.20); }
+    42% { border-color: rgba(57,255,136,.86); box-shadow: 0 0 0 1px rgba(57,255,136,.20) inset, 0 0 16px rgba(57,255,136,.52), 0 0 38px rgba(57,255,136,.28), 0 6px 20px rgba(10,36,26,.20); }
+    50% { border-color: rgba(57,255,136,.54); box-shadow: 0 0 0 1px rgba(57,255,136,.12) inset, 0 0 11px rgba(57,255,136,.30), 0 0 26px rgba(57,255,136,.16), 0 6px 20px rgba(10,36,26,.20); }
+    70% { border-color: rgba(57,255,136,.90); box-shadow: 0 0 0 1px rgba(57,255,136,.22) inset, 0 0 18px rgba(57,255,136,.56), 0 0 42px rgba(57,255,136,.30), 0 6px 20px rgba(10,36,26,.20); }
+  }
+
+  /* 2) 슬라이드 배너 — 158px 높이 유지, 18px 라운드 + 앰비언트 그림자 */
+  .hero { padding: 12px 12px 0; }
+  .hero-vp {
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(15,76,52,.08);
+  }
+  .hslide {
+    transform: translate3d(10px, 0, 0);
+    transition: opacity .42s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.22,1,.36,1), visibility .42s;
+  }
+  .hslide.on { transform: none; }
+  .hdot {
+    opacity: .62;
+    transition: width .3s cubic-bezier(.22,1,.36,1), background .3s cubic-bezier(.22,1,.36,1), opacity .3s cubic-bezier(.22,1,.36,1), transform .15s ease;
+  }
+  .hdot.on { width: 18px; opacity: 1; background: var(--brand); }
+  .hero-vp.dark .hdot { background: rgba(255,255,255,.34); opacity: .7; }
+  .hero-vp.dark .hdot.on { background: #ffd166; opacity: 1; }
+  .hm-map {
+    border-radius: 12px;
+    border: 1px solid rgba(21,128,61,.14);
+    box-shadow: 0 4px 14px rgba(15,76,52,.10);
+  }
+
+  /* 3) Sticky 검색창 + 전체 줄 — 프로스티드 글래스 */
+  .hd {
+    background: rgba(245,247,245,.88);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(17,24,39,.04);
+    border-bottom: 1px solid rgba(17,24,39,.05);
+    box-shadow: 0 4px 16px rgba(17,24,39,.04);
+  }
+  .hd.scrolled {
+    box-shadow: 0 4px 16px rgba(17,24,39,.04);
+    border-bottom-color: rgba(17,24,39,.07);
+  }
+  .search input {
+    border: 1px solid #e6ebe7;
+    border-radius: 14px;
+    background: #fff;
+    transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .search input::placeholder { color: #9aa3ad; }
+  .search input:focus {
+    background: #fff;
+    border-color: rgba(22,163,74,.55);
+    box-shadow: 0 0 0 3px rgba(22,163,74,.12);
+  }
+  .search .clr { background: #d9dfda; }
+  .list-head { gap: 8px; padding: 10px 14px 0; }
+  .list-head .n { font-variant-numeric: tabular-nums; color: #96a09a; }
+  .chips-inline { gap: 7px; }
+  .chip {
+    border-color: #e2e9e4;
+    background: rgba(255,255,255,.92);
+    padding: 7px 14px;
+    box-shadow: 0 1px 3px rgba(15,76,52,.04);
+    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .14s ease, box-shadow .2s ease;
+  }
+  .chip.on {
+    background: linear-gradient(180deg, #1aa34a, #15803d);
+    border-color: #15803d;
+    box-shadow: 0 3px 10px rgba(21,128,61,.22);
+  }
+  .chip:active { transform: scale(.96); }
+
+  /* 4) 상품 카드 — 18px 라운드 · 헤어라인 · 내부 프레임 · 하단 일렬 정렬 */
+  .grid { gap: 12px; padding: 10px 12px 4px; }
+  .card {
+    border-radius: 18px;
+    border: 1px solid rgba(17,24,39,.05);
+    box-shadow: 0 4px 14px rgba(17,24,39,.05);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(15,76,52,.10); border-color: rgba(17,24,39,.07); }
+  }
+  .ph {
+    margin: 6px 6px 0;
+    width: calc(100% - 12px);
+    border-radius: 13px;
+    background: #f7f9f7;
+  }
+  .ph .kind, .ph .bdg-bulk {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
+    padding: 3px 8px;
+    box-shadow: 0 2px 8px rgba(17,24,39,.06);
+  }
+  .ph .kind {
+    background: rgba(255,255,255,.82);
+    border: 1px solid rgba(255,255,255,.75);
+    color: var(--brand-d);
+  }
+  .ph .bdg-bulk {
+    background: rgba(238,242,255,.82);
+    border: 1px solid rgba(255,255,255,.65);
+  }
+  .body { padding: 8px 10px 10px; }
+  .spec-tag { background: #f1f5f2; color: #5b6a61; }
+  .nm { min-height: 33px; }
+  .pr, .pr-old, .unit, .cart-amt, .cart-cnt, .d-pr .n, .d-total, .fee b, .pd-amtl b, .foot-cta-a { font-variant-numeric: tabular-nums; }
+  .cta-row { margin-top: auto; padding-top: 8px; }
+  .btn-add {
+    border-radius: 12px;
+    padding: 9px 0;
+    background: linear-gradient(180deg, #1aa34a, #15803d);
+    box-shadow: 0 4px 12px rgba(21,128,61,.24), inset 0 1px 0 rgba(255,255,255,.14);
+    transition: transform .14s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn-add:hover { background: linear-gradient(180deg, #199a45, #147336); }
+  .btn-add:active { transform: scale(.97); }
+  .btn-add.dis { background: #e8ece9; color: #9aa1ab; box-shadow: none; transform: none; }
+  .step {
+    border: 1px solid rgba(21,128,61,.40);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(21,128,61,.08);
+  }
+  .step button {
+    height: 34px;
+    background: linear-gradient(180deg, #1aa34a, #15803d);
+    color: #fff;
+    transition: transform .14s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .step button:active { background: linear-gradient(180deg, #15803d, #12652f); transform: scale(.97); }
+  .step span { background: #fff; color: var(--brand-d); font-variant-numeric: tabular-nums; }
+  .sk-card { border-radius: 18px; border-color: rgba(17,24,39,.05); }
+  .sk-card .sk-btn { border-radius: 12px; }
+
+  /* 5) 하단 주문 바 — 둥근 상단 22px · 프로스티드 화이트 · 라운드 게이지 */
+  .cartbar {
+    width: 100%; max-width: 480px;
+    bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(255,255,255,.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: none;
+    border-top: 1px solid rgba(17,24,39,.05);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -6px 24px rgba(17,24,39,.07);
+  }
+  body.in-embed .cartbar { border-radius: 22px; }
+  .ship-slim {
+    padding: 4px 14px 3px;
+    background: rgba(243,251,246,.72);
+    border-bottom: 1px solid rgba(21,128,61,.07);
+  }
+  .track { height: 6px; border-radius: 99px; background: #e8eeea; }
+  .fill {
+    border-radius: 99px;
+    background: linear-gradient(90deg, #86efac, #22c55e);
+    transition: width .35s cubic-bezier(.22,1,.36,1), background .25s ease;
+  }
+  .fill.ok { background: linear-gradient(90deg, #34d399, var(--brand)); }
+  .cart-in { padding: 4px 14px 5px; }
+  .btn-order {
+    border-radius: 13px;
+    background: linear-gradient(180deg, #1aa34a, #15803d);
+    box-shadow: 0 5px 14px rgba(21,128,61,.26), inset 0 1px 0 rgba(255,255,255,.14);
+    transition: transform .14s ease, box-shadow .2s ease, background .2s ease, opacity .15s ease;
+  }
+  .btn-order:active:not(:disabled) { transform: scale(.97); }
+  .btn-order:disabled { background: #e9edea; color: #9aa1ab; box-shadow: none; }
+  .foot-cta-in { border-radius: 18px; border-color: rgba(17,24,39,.05); box-shadow: 0 4px 14px rgba(17,24,39,.05); }
+
+  /* 6) 주문서 바텀시트 · 완료 팝업 — 부드러운 슬라이드업 + 통일된 섹션 카드 */
+  .modal-bg { transition: opacity .26s ease, visibility .26s; }
+  .modal {
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 44px rgba(10,30,20,.16);
+    transition: transform .38s cubic-bezier(.22,1,.36,1);
+    padding: 12px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+  .modal::before {
+    width: 40px; height: 4px; margin: -2px auto 10px;
+    background: linear-gradient(90deg, #e6ebe7, #d6dfd9, #e6ebe7);
+  }
+  .modal-hd h2 { letter-spacing: -.4px; }
+  .modal-hd button { background: #f1f4f2; transition: background .15s ease, transform .12s ease; }
+  .box {
+    background: #fbfcfb;
+    border: 1px solid #e9eeea;
+    border-radius: 16px;
+    padding: 13px 13px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(17,24,39,.025);
+  }
+  .box-t { margin-bottom: 8px; }
+  .deliv-box {
+    background: #f3faf6;
+    border: 1px solid #d8ebe0;
+    border-radius: 16px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+  }
+  .inp {
+    border: 1px solid #e3e8e4;
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .inp:focus { border-color: rgba(22,163,74,.6); box-shadow: 0 0 0 3px rgba(22,163,74,.12); }
+  .inp-ro { background: #f5f8f6; }
+  .inp-ro:focus { border-color: #e3e8e4; box-shadow: none; }
+  .btn-find { border-radius: 12px; border-color: rgba(22,163,74,.55); }
+  .dep-card { background: #f4faf6; border: 1px solid #dcebe2; border-radius: 14px; padding: 11px 12px; }
+  .btn-kakao, .btn-toss, .btn-bank, .btn-card {
+    border-radius: 13px;
+    transition: transform .14s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn-kakao:active, .btn-toss:active, .btn-bank:active, .btn-card:active { transform: scale(.98); }
+  .btn-kakao.on, .btn-toss.on { box-shadow: 0 0 0 3px rgba(22,163,74,.15); border-color: #15803d; }
+  .btn-bank.on, .btn-card.on { border-color: #15803d; box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
+  .pay { border-radius: 12px; transition: transform .14s ease, border-color .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease; }
+  .pay.on { box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
+  .pay:active { transform: scale(.98); }
+  /* 공동현관문 암호 · 02 안내 — 뾰족한 주황 대신 웜 피치/앰버 소프트 카드 */
+  .ent-box {
+    background: #fff8ef;
+    border: 1px solid #f3d5a8;
+    border-radius: 14px;
+    padding: 11px 12px;
+  }
+  .ent-inp {
+    border: 1px solid #efd3a4 !important;
+    border-radius: 11px !important;
+    background: #fff !important;
+  }
+  .ent-inp:focus { border-color: #e0a45a !important; box-shadow: 0 0 0 3px rgba(234,140,60,.14) !important; }
+  .card-call-note {
+    background: #fff8ef;
+    border: 1px solid #f3d5a8;
+    border-radius: 14px;
+    padding: 11px 12px;
+  }
+  .fees {
+    background: #f4faf6;
+    border: 1px solid #dcebe2;
+    border-radius: 16px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+  }
+  .osum-brief { border-radius: 14px; }
+  .osum { border-radius: 16px; border-color: #e9eeea; background: #fbfcfb; padding: 13px 14px; }
+  .osum-toggle { border-radius: 12px; border-color: #e1e7e2; }
+  .myinfo { border-radius: 16px; border-color: #dcece4; background: #f6fbf8; }
+  .consent { border-radius: 16px; border-color: #e3e8e4; }
+  .consent.on { border-color: var(--brand); background: #f3fcf7; box-shadow: 0 0 0 3px rgba(22,163,74,.09); }
+  .addmore { border-radius: 16px; border-color: #d3ead9; background: #f3faf6; }
+  .am-card { border-radius: 12px; border-color: #dcebe2; }
+  .am-add { border-radius: 9px; }
+  .withdraw-note { border-radius: 12px; background: #fff8ef; border-color: #f3d5a8; }
+  .btn-line {
+    border: 1px solid #e3e8e4; border-radius: 13px; background: #fff;
+    transition: transform .14s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .btn-main {
+    border-radius: 13px;
+    background: linear-gradient(180deg, #1aa34a, #15803d);
+    box-shadow: 0 5px 14px rgba(21,128,61,.24), inset 0 1px 0 rgba(255,255,255,.14);
+    transition: transform .14s ease, background .2s ease, box-shadow .2s ease, opacity .18s ease;
+  }
+  .btn-main:active { background: linear-gradient(180deg, #15803d, #12652f); transform: scale(.97); }
+  .btn-main:disabled { background: #e9edea; color: #9aa1ab; box-shadow: none; transform: none; }
+
+  /* 7) 주문 완료 팝업 */
+  .pd-bg { transition: opacity .22s ease, visibility .22s; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+  .pd {
+    border-radius: 24px;
+    box-shadow: 0 20px 56px rgba(10,30,20,.24);
+    transition: transform .32s cubic-bezier(.22,1,.36,1);
+  }
+  .pd-box { background: #fff9f1; border: 1px solid #f3d5a8; border-radius: 16px; }
+  .pd-call, .pd-call.big {
+    background: #fff8ef;
+    border: 1px solid #f3d5a8;
+    border-radius: 14px;
+  }
+  .pd-go { border-radius: 14px; transition: transform .14s ease; }
+  .pd-call-btn {
+    border-radius: 14px;
+    background: linear-gradient(180deg, #1aa34a, #15803d);
+    box-shadow: 0 6px 16px rgba(21,128,61,.26);
+    transition: transform .14s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .pd-call-btn:active:not(:disabled) { transform: scale(.98); }
+  .pd-close { border-radius: 13px; border-color: #e3e8e4; }
+
+  /* 8) 기타 표면 — 부드러운 라운드·배경 통일 */
+  .d-sect { border-top-color: #f5f7f5; }
+  .d-hero { background: #f7f9f7; }
+  .reorder-btn { border-radius: 16px; border-color: rgba(21,128,61,.22); }
+  .sp-card { border-radius: 16px; border-color: #f8e4d3; box-shadow: 0 3px 12px rgba(234,88,12,.07); }
+  .foot { border-top-color: var(--line); }
+  .legal { border-top-color: var(--line); }
+  .legal-links button { border-radius: 10px; }
+  .sheet { box-shadow: 0 0 48px rgba(10,30,20,.16); }
+  .sheet-hd { background: rgba(255,255,255,.94); }
+  .sheet-ft { box-shadow: 0 -6px 22px rgba(17,24,39,.07); }
+  .toast { border-radius: 16px; background: rgba(18,30,24,.92); box-shadow: 0 10px 28px rgba(10,30,20,.20); }
 </style>
 </head>
 <body>
@@ -1502,7 +1843,7 @@
         </div>
       </div>
       <!-- 만나서 카드결제를 선택했을 때만 보이는 02 본인 확인 전화 안내 (updatePayUI) -->
-      <div class="card-call-note" id="cardCallNote" hidden>📞 <b>만나서 카드결제</b>를 선택하실 때만 <b>02 번호</b>로 구매자 본인 확인 전화가 갑니다.<span>주문 후 완료 화면에서 <b>[주문확인 전화받기]</b> 버튼을 누르시면 <b>약 5분 뒤(최대 5분 내) 02 번호</b>로 전화가 갑니다.</span></div>
+      <div class="card-call-note" id="cardCallNote" hidden>📞 <b>만나서 카드결제</b>를 선택하실 때만 <b>02 번호</b>로 구매자 본인 확인 전화가 갑니다.<span>주문하시면 <b>약 5분 뒤(최대 5분 내) 02 번호</b>로 전화가 갑니다.</span></div>
       <!-- 5만 원 이상 + 선입금(카카오페이·토스뱅크·직접 계좌이체)일 때만 보이는 1줄 칩 (updatePayUI) -->
       <div class="pay-safe" id="paySafetyNote" style="display:none;">💡 5만 원 이상 주문은 ‘만나서 카드결제’ 권장</div>
 
@@ -1581,7 +1922,7 @@
     </div>
     <div class="pd-note" id="paydoneNote">송금 앱이 자동으로 열리지 않으면 위 버튼을 눌러 주세요.</div>
     <!-- 02 확인 전화 안내 — 만나서 카드결제에서만 보인다(글자 크게) -->
-    <div class="pd-call" id="paydoneCall" hidden>📞 놀라지 마세요!! 주문 확인을 위해 <b>약 5분 뒤(최대 5분 내) 02 번호</b>로 전화가 갑니다!<span>전화를 받아주셔야 주문이 접수·출발됩니다.</span></div>
+    <div class="pd-call" id="paydoneCall" hidden>📞 주문 완료! <b>약 5분 뒤(최대 5분 내) 02 번호</b>로 확인 전화가 갑니다.<span>전화를 받아주셔야 주문이 접수·출발됩니다. 버튼을 누르지 않으셔도 자동으로 전화가 갑니다.</span></div>
     <button type="button" class="pd-call-btn" id="paydoneCallBtn" onclick="requestConfirmCall()" hidden>📞 주문확인 전화받기</button>
     <button type="button" class="pd-close" onclick="closePayDone()">닫기</button>
   </div>
@@ -2975,7 +3316,7 @@
     }
     var callBtn = document.getElementById('paydoneCallBtn');
     if (callBtn) {
-      callBtn.hidden = !isCard;
+      callBtn.hidden = true;   // v48: 주문 저장 시 서버가 전화요청을 자동 기록 — 손님이 누를 버튼 없음
       if (isCard) setCallBtnState(orderNo, false);
     }
     bg.classList.add('open');
@@ -3046,7 +3387,7 @@
   // 주문 접수가 끝난 뒤 — 주문 텍스트를 조용히 복사하고 결제수단에 맞는 완료 화면을 띄운다.
   //  · 카카오페이·토스뱅크: 완료 화면의 버튼을 손님이 눌러야 앱으로 넘어간다(자동 이동 없음)
   //  · 직접 계좌이체: 계좌·금액 안내(송금 버튼 없음)
-  //  · 만나서 카드결제: 결제 금액 + 02 확인 전화 안내 + [주문확인 전화받기]
+  //  · 만나서 카드결제: 결제 금액 + 02 확인 전화 자동 안내(v48: 버튼 없이 자동 전화)
   function afterOrderDone(txt, orderNo, amt, callKey) {
     copyTextQuiet(txt);
     var kind = 'bank';
