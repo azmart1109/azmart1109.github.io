@@ -839,6 +839,17 @@
   .btn-toss:active { background: #d6e9ff; }
   .btn-kakao.on, .btn-toss.on { box-shadow: 0 0 0 2.5px rgba(21,128,61,.28); border-color: #15803d; }
   .btn-kakao.off, .btn-toss.off { opacity: .45; }
+  /* v52: 거래처 전용 주문 — 결제방법 2×2 그리드 바로 아래 전체 폭 버튼 (선택 시 딥 그린 채움) */
+  .dep-btns-1 { grid-template-columns: 1fr; }
+  .btn-partner {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    width: 100%; min-height: 44px; padding: 10px 8px; border-radius: 13px; cursor: pointer;
+    font-size: 13px; font-weight: 900; line-height: 1.25; font-family: inherit; letter-spacing: -0.3px;
+    border: 1.5px dashed #15803d; background: #fff; color: #14532d;
+    transition: border-color .15s, background .15s, color .15s, box-shadow .15s;
+  }
+  .btn-partner:active { transform: scale(.98); }
+  .btn-partner.on { border-style: solid; border-color: #14532d; background: #14532d; color: #fff; box-shadow: 0 0 0 2.5px rgba(20,83,45,.25); }
 
   /* ── v46: 배달방식 선택 UI 삭제 — 익일 배송 한 줄 안내 ── */
   .deliv-box { background: #f2fbf6; border: 1px solid #cfe8da; border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; }
@@ -1995,6 +2006,10 @@
           <button type="button" class="btn-bank" id="bankPayBtn" onclick="return pickBankTransfer(event)">🏦 직접 계좌이체</button>
           <button type="button" class="btn-card" id="cardPayBtn" onclick="pickMeetCard()" aria-disabled="false"><span>💳 만나서 카드결제</span></button>
         </div>
+        <!-- v52: 거래처 전용 주문 — 2×2 결제방법 바로 아래 전체 폭. 현금영수증 미선택으로 진행(후불/별도 정산 · 02 확인 전화 없음) -->
+        <div class="dep-btns dep-btns-1">
+          <button type="button" class="btn-partner" id="partnerPayBtn" aria-pressed="false" onclick="pickPartnerOrder()">🤝 거래처 전용 주문</button>
+        </div>
       </div>
       <!-- 만나서 카드결제를 선택했을 때만 보이는 02 본인 확인 전화 안내 (updatePayUI) -->
       <div class="card-call-note" id="cardCallNote" hidden>📞 <b>만나서 카드결제</b>를 선택하실 때만 <b>02 번호</b>로 구매자 본인 확인 전화가 갑니다.<span>주문하시면 <b>약 5분 뒤(최대 5분 내) 02 번호</b>로 전화가 갑니다.</span></div>
@@ -2293,6 +2308,7 @@
   var PAY_TOSS = '토스뱅크 선입금';
   var PAY_BANK = '직접 계좌이체';      // 계좌번호를 복사해 직접 이체(선입금)
   var PAY_CARD = '만나서 카드결제';    // 배달 도착 후 카드 결제(후불)
+  var PAY_PARTNER = '거래처 전용 주문'; // v52: 거래처 전용 주문 — 현금영수증 미선택 허용 · 후불/별도 정산 · 02 확인 전화 없음
 
 
   // ── 주문서 항목 순서 (v36) — 서버 `배달설정` 시트의 orderFormOrder 대로 5개 섹션을 배치 ──
@@ -3450,6 +3466,10 @@
     if (payMethod === PAY_CARD) {
       lines.push('결제방법: ' + PAY_CARD + ' (배달 도착 후 카드로 결제)');
       lines.push('주문자 성함: ' + (getDepositor() || '미입력'));
+    } else if (payMethod === PAY_PARTNER) {
+      lines.push('결제방법: ' + PAY_PARTNER);
+      lines.push('상호명(담당자명): ' + (getDepositor() || '미입력'));
+      lines.push('현금영수증: 미선택(거래처 별도 정산)');
     } else if (payMethod) {
       lines.push('결제방법: ' + payMethod + ' (토스뱅크 ' + PAY_ACCOUNT + ' · 예금주 ' + PAY_HOLDER + ')');
       lines.push('입금자명: ' + (getDepositor() || '미입력'));
@@ -3587,6 +3607,7 @@
   // 실제 송금 앱 이동은 '주문하기' → 서버에 주문이 저장된 바로 뒤에 한 번만 한다.
   function pickAppPay(ev, kind) {
     if (ev && ev.preventDefault) ev.preventDefault();
+    if (payMethod === PAY_PARTNER && !cashReceipt) cashReceipt = 'N';   // v52: 거래처 전용 주문(빈값)에서 선입금으로 돌아오면 기본 N
     payMethod = (kind === 'kakao') ? PAY_KAKAO : PAY_TOSS;
     updatePayLinks();
     updatePayUI();
@@ -3600,6 +3621,7 @@
   // 직접 계좌이체 — 계좌번호를 복사해 주고, 보낼 금액을 버튼 아래에 남긴다
   function pickBankTransfer(ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
+    if (payMethod === PAY_PARTNER && !cashReceipt) cashReceipt = 'N';   // v52: 거래처 전용 주문(빈값)에서 선입금으로 돌아오면 기본 N
     payMethod = PAY_BANK;
     var amt = calc().grandTotal;
     updatePayLinks();
@@ -3625,6 +3647,18 @@
     updatePayUI();
     renderOrderModal();
     toast('만나서 카드결제로 선택되었습니다 · 배달 시 카드로 결제');
+  }
+
+  // v52: 거래처 전용 주문 — 현금영수증 미선택(빈값)으로 진행, 후불/별도 정산. 02 확인 전화 없음.
+  function pickPartnerOrder() {
+    payMethod = PAY_PARTNER;
+    cashReceipt = '';
+    var rNo = document.getElementById('receiptNoInput');
+    if (rNo) rNo.value = '';
+    updatePayLinks();
+    updatePayUI();
+    renderOrderModal();
+    toast('거래처 전용 주문으로 선택되었습니다 · 현금영수증 미선택 / 후불 정산');
   }
 
   // 만나서 카드결제 버튼 — 배달방식이 하나뿐이라 항상 활성화(v46)
@@ -3698,12 +3732,13 @@
     var bg = document.getElementById('paydoneBg');
     if (!bg) return '';
     var a = payAmountOf(amt);
-    var k = (kind === 'toss' || kind === 'bank' || kind === 'card') ? kind : 'kakao';
+    var k = (kind === 'toss' || kind === 'bank' || kind === 'card' || kind === 'partner') ? kind : 'kakao';
     payDoneKind = k;
     payDoneAmt = a;
     var isK = (k === 'kakao');
     var isBank = (k === 'bank');
     var isCard = (k === 'card');
+    var isPartner = (k === 'partner');
     var isApp = (isK || k === 'toss');          // 앱(카카오페이·토스뱅크)으로 바로 송금하는 결제수단
     var name = isK ? '카카오페이' : '토스뱅크';
     var url = isApp ? payLink(k, a) : '';         // 직접 계좌이체·만나서 카드결제는 앱 링크 없음
@@ -3721,24 +3756,27 @@
       }
     }
     var mini = document.getElementById('paydoneMini');
-    if (mini) mini.hidden = isCard;               // 카드결제는 복사할 금액·계좌가 없다
+    if (mini) mini.hidden = isCard || isPartner;               // 카드결제·거래처 전용 주문은 복사할 금액·계좌가 없다
     var accRow = document.getElementById('paydoneAccRow');
-    if (accRow) accRow.hidden = isCard;           // 카드결제는 계좌 박스 대신 '결제할 금액'
+    if (accRow) accRow.hidden = isCard || isPartner;           // 카드결제·거래처 전용 주문은 계좌 박스 없음
     var cardSub = document.getElementById('paydoneCardSub');
     if (cardSub) cardSub.hidden = !isCard;
     var amtLabel = document.getElementById('paydoneAmtLabel');
-    if (amtLabel) amtLabel.textContent = isCard ? '결제할 금액' : '보낼 금액';
+    if (amtLabel) amtLabel.textContent = isPartner ? '주문 금액' : (isCard ? '결제할 금액' : '보낼 금액');
     // 완료 화면의 주문번호·확인키는 이 주문 것으로 고정한다
     payDoneOrder = { orderNo: String(orderNo || ''), callKey: String(callKey || '') };
     var set = function (id, t) { var el = document.getElementById(id); if (el) el.textContent = t; };
     set('paydoneNo', String(orderNo || '-') || '-');
     set('paydoneAmt', won(a));
     set('paydoneAcc', PAY_ACCOUNT);
-    set('paydoneKind', isCard ? '💳 만나서 카드결제 · 후불'
-      : (isBank ? '🏦 직접 계좌이체 · 선입금' : ((isK ? '💛 카카오페이 송금' : '💙 토스뱅크 송금') + ' · 선입금')));
+    set('paydoneKind', isPartner ? '🤝 거래처 전용 주문 · 후불/별도 정산'
+      : (isCard ? '💳 만나서 카드결제 · 후불'
+      : (isBank ? '🏦 직접 계좌이체 · 선입금' : ((isK ? '💛 카카오페이 송금' : '💙 토스뱅크 송금') + ' · 선입금'))));
     var note = document.getElementById('paydoneNote');
     if (note) {
-      if (isCard) {
+      if (isPartner) {
+        note.innerHTML = '거래처 전용 주문으로 정상 접수되었습니다.<br />현금영수증 미선택으로 진행되며, 정산·계산서는 기존 거래처 기준대로 처리됩니다.';
+      } else if (isCard) {
         note.innerHTML = '배달 기사님이 도착하면 <b>' + won(a) + '</b>을 카드로 결제하시면 됩니다.' +
           '<br />미리 입금하지 않으셔도 됩니다.';
       } else if (isBank) {
@@ -3848,6 +3886,7 @@
     if (payMethod === PAY_KAKAO) kind = 'kakao';
     else if (payMethod === PAY_TOSS) kind = 'toss';
     else if (payMethod === PAY_CARD) kind = 'card';
+    else if (payMethod === PAY_PARTNER) kind = 'partner';
     var url = showPayDone(kind, amt, orderNo, callKey, authExempt === true, savedCardLocation || '');
     window.__payTry = { kind: kind, url: url || '', amount: payAmountOf(amt), auto: false, opened: false, nav: false, byButtonOnly: true };
   }
@@ -3870,7 +3909,9 @@
     var yBtn = document.getElementById('receiptYBtn');
     var nBtn = document.getElementById('receiptNBtn');
     var rNo = document.getElementById('receiptNoInput');
+    var pb = document.getElementById('partnerPayBtn');
     var isCard = (payMethod === PAY_CARD);
+    var isPartner = (payMethod === PAY_PARTNER);
     if (kk) { kk.className = 'btn-kakao' + (payMethod === PAY_KAKAO ? ' on' : ''); kk.setAttribute('aria-pressed', payMethod === PAY_KAKAO ? 'true' : 'false'); }
     if (ts) { ts.className = 'btn-toss' + (payMethod === PAY_TOSS ? ' on' : ''); ts.setAttribute('aria-pressed', payMethod === PAY_TOSS ? 'true' : 'false'); }
     if (bk) bk.className = 'btn-bank' + (payMethod === PAY_BANK ? ' on' : '');
@@ -3879,22 +3920,23 @@
       cd.disabled = false;
       cd.setAttribute('aria-disabled', 'false');
     }
+    if (pb) { pb.className = 'btn-partner' + (isPartner ? ' on' : ''); pb.setAttribute('aria-pressed', isPartner ? 'true' : 'false'); }
     if (yBtn) yBtn.className = 'pay' + (cashReceipt === 'Y' ? ' on' : '');
     if (nBtn) nBtn.className = 'pay' + (cashReceipt === 'N' ? ' on' : '');
     if (rNo) rNo.style.display = (cashReceipt === 'Y') ? 'block' : 'none';
     // 만나서 카드결제: 계좌 1줄 바·현금영수증 자리만 숨긴다(주문자 성함은 02 확인 전화에 쓰므로 계속 입력받는다)
     var acctBar = document.getElementById('payAcctBar');
-    if (acctBar) acctBar.style.display = isCard ? 'none' : '';
+    if (acctBar) acctBar.style.display = (isCard || isPartner) ? 'none' : '';
     var dBox = document.getElementById('depositorBox');
     if (dBox) dBox.style.display = '';
     var dLabel = document.getElementById('depositorLabel');
-    if (dLabel) dLabel.innerHTML = isCard ? '🙋 주문자 성함<span class="req">*</span>' : '🙋 입금자명 (주문자 성함)<span class="req">*</span>';
+    if (dLabel) dLabel.innerHTML = isPartner ? '🙋 상호명 (담당자명)<span class="req">*</span>' : (isCard ? '🙋 주문자 성함<span class="req">*</span>' : '🙋 입금자명 (주문자 성함)<span class="req">*</span>');
     var dHint = document.getElementById('depositorHint');
-    if (dHint) dHint.textContent = isCard ? '주문 확인 전화(02) 시 확인용' : '입금 확인용';
+    if (dHint) dHint.textContent = isPartner ? '거래처 확인용' : (isCard ? '주문 확인 전화(02) 시 확인용' : '입금 확인용');
     var dInp = document.getElementById('depositorInput');
-    if (dInp) dInp.placeholder = isCard ? '성함 입력' : '이름 입력';
+    if (dInp) dInp.placeholder = isPartner ? '예: ○○식당 홍길동' : (isCard ? '성함 입력' : '이름 입력');
     var cBox = document.getElementById('cashReceiptBox');
-    if (cBox) cBox.style.display = isCard ? 'none' : '';
+    if (cBox) cBox.style.display = (isCard || isPartner) ? 'none' : '';
     // v46: 02 본인 확인 전화 안내는 '만나서 카드결제'를 선택했을 때만 보인다 (카카오페이·토스뱅크·직접 계좌이체는 숨김)
     var callNote = document.getElementById('cardCallNote');
     if (callNote) callNote.hidden = !isCard;
@@ -3908,7 +3950,7 @@
     var el = document.getElementById('paySafetyNote');
     if (!el) return;
     var min = (BIZ && BIZ.escrowMin) ? BIZ.escrowMin : 50000;
-    var isPrepaid = (payMethod !== PAY_CARD);   // 기본값(계좌이체 선입금) 포함
+    var isPrepaid = (payMethod !== PAY_CARD && payMethod !== PAY_PARTNER);   // 기본값(계좌이체 선입금) 포함 · 거래처 전용 주문 제외
     var show = (isPrepaid && Number(amt || 0) >= Number(min));
     if (show) el.innerHTML = '💡 5만 원 이상 주문은 ‘만나서 카드결제’ 권장';
     el.style.display = show ? 'block' : 'none';
@@ -3941,8 +3983,8 @@
     var addrEl = document.getElementById('addrInput');
     if (!addrEl.value.trim()) return { ok: false, focus: 'addrFindBtn', msg: '주소 검색 버튼으로 배달 주소를 선택해 주세요.' };
     if (!payMethod) payMethod = PAY_DEFAULT;
-    if (!getDepositor()) return { ok: false, focus: 'depositorInput', msg: (payMethod === PAY_CARD) ? '주문자 성함을 입력해 주세요.' : '입금자명(주문자 성함)을 입력해 주세요.' };
-    if (payMethod !== PAY_CARD && cashReceipt === 'Y' && getReceiptNo().replace(/[^0-9]/g, '').length < 8) {
+    if (!getDepositor()) return { ok: false, focus: 'depositorInput', msg: (payMethod === PAY_PARTNER) ? '상호명(담당자명)을 입력해 주세요.' : ((payMethod === PAY_CARD) ? '주문자 성함을 입력해 주세요.' : '입금자명(주문자 성함)을 입력해 주세요.') };
+    if (payMethod !== PAY_CARD && payMethod !== PAY_PARTNER && cashReceipt === 'Y' && getReceiptNo().replace(/[^0-9]/g, '').length < 8) {
       return { ok: false, focus: 'receiptNoInput', msg: '현금영수증 번호(개인: 전화번호 / 사업자: 사업자번호)를 입력해 주세요.' };
     }
     if (!isConsented()) {
@@ -3986,8 +4028,8 @@
       payMethod: payMethod || PAY_DEFAULT,
       depositorName: getDepositor(),
       deliveryType: DELIVERY_TYPE,
-      cashReceipt: (payMethod === PAY_CARD) ? '' : cashReceipt,
-      cashReceiptNo: (payMethod !== PAY_CARD && cashReceipt === 'Y') ? getReceiptNo() : '',
+      cashReceipt: (payMethod === PAY_CARD || payMethod === PAY_PARTNER) ? '' : cashReceipt,
+      cashReceiptNo: (payMethod !== PAY_CARD && payMethod !== PAY_PARTNER && cashReceipt === 'Y') ? getReceiptNo() : '',
       memo: getMemo(),
       items: items.join('\n'),
       lines: lines,
